@@ -8308,6 +8308,10 @@ function renderCard(p, idx) {
                 </svg>
                 Link do cliente
               </button>
+              <button class="btn-action" data-uid="${p._uid}" onclick="event.stopPropagation();novoProcessoVinculado(this.dataset.uid)" title="Abre o cadastro já com os dados do cliente, o juízo e este processo como principal — só falta digitar o número do incidente/cumprimento">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Incidente / cumprimento
+              </button>
               <button class="btn-action" data-uid="${p._uid}" onclick="event.stopPropagation();abrirAtendimentos(this.dataset.uid)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
@@ -14498,6 +14502,28 @@ function preencherClienteExistente(p) {
   document.getElementById('cad-buscaClienteResultados').innerHTML = '';
   const proc = document.getElementById('cad-processo'); if (proc) proc.focus();
 }
+
+// Novo processo vinculado (incidente, recurso, cumprimento de sentença...): abre o cadastro já
+// preenchido com os dados do cliente (inclui PJ/representante e dados bancários), o juízo, a
+// parte e o processo principal — só falta digitar o número novo e escolher o tipo de vínculo.
+// Cria uma linha NOVA na planilha (cada número de processo é um registro), ligada ao principal.
+function novoProcessoVinculado(uid) {
+  const p = allProcessos.find(x => x._uid === parseInt(uid));
+  if (!p) return;
+  abrirCadastro();
+  preencherClienteExistente(p);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+  set('cad-tipoPessoa', p.tipoPessoa || 'Física');
+  togglePessoaJuridica('cad');
+  set('cad-repNome', p.repNome); set('cad-repCpf', p.repCpf); set('cad-repRg', p.repRg); set('cad-repCargo', p.repCargo);
+  set('cad-processoPrincipal', p.processo || p.nome);
+  set('cad-sistema', p.sistema); set('cad-vara', p.vara); set('cad-juiz', p.juiz); set('cad-juizAtuante', p.juizAtuante);
+  set('cad-tribunal', p.tribunal); set('cad-parte', p.parte); set('cad-tipo', p.tipo);
+  const st = document.getElementById('cadastroStatus');
+  if (st) st.textContent = 'Vinculado a ' + (p.processo || p.nome) + ' — digite o número do novo processo e escolha o Tipo de Vínculo.';
+  const num = document.getElementById('cad-processo'); if (num) num.focus();
+}
+window.novoProcessoVinculado = novoProcessoVinculado;
 
 // ---------- BUSCA DE PROCESSO PRINCIPAL (vincular incidente/recurso/cumprimento) ----------
 function buscarProcessoPrincipal(termo, prefixo) {
