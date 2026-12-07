@@ -17139,6 +17139,8 @@ window.cpRenderFixas=cpRenderFixas;
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';relInadLocAbrir()" title="Aluguéis em atraso do locador, de todos os meses, com dias de atraso e total em aberto">📋 Inadimplência do Locador</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';relMensalAbrir()">💰 Aluguéis Recebidos a serem Repassados</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';informesLoteAbrir()" title="Gera o Informe de Repasse de todos os imóveis de um locador de uma vez, pra imprimir/PDF junto">🖨 Todos os Informes de Repasse</button>
+          <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';relContAbrir('venc')" title="Contratos cuja vigência termina nos próximos dias, para oferecer a renovação">📅 Contratos a vencer (renovação)</button>
+          <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';relContAbrir('aniv')" title="Contratos que fazem aniversário (reajuste anual) nos próximos dias, para providenciar o reajuste">📈 Aniversário de contrato (reajuste)</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';locAuditoriaAbrir()">📜 Histórico</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';avisoAbrir()">✉️ Cartas</button>
         </div>
@@ -18138,6 +18140,21 @@ window.cpRenderFixas=cpRenderFixas;
   body.printing-rel-inad-loc .rel-imovel-bloco,
   body.printing-rel-inad-loc .parc-header,
   body.printing-rel-inad-loc .parc-tarefa-box { page-break-inside: avoid !important; break-inside: avoid !important; }
+  #relContPrintDoc { display:none; }
+  body.printing-rel-cont * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body.printing-rel-cont html, body.printing-rel-cont body { background:#fff !important; margin:0 !important; padding:0 !important; height:auto !important; overflow:visible !important; }
+  body.printing-rel-cont > *:not(#relContPrintDoc) { display:none !important; }
+  body.printing-rel-cont #relContPrintDoc { display:block !important; position:static !important; background:#fff !important; color:#000 !important; font-family:'Segoe UI',sans-serif; font-size:10pt; line-height:1.15; page:relcont; }
+  #relContPrintDoc h1 { font-size:14pt; margin:0 0 2pt; color:#1a2a4a; }
+  #relContPrintDoc .rc-sub { font-size:9pt; color:#404040; margin:0 0 8pt; padding-bottom:5pt; border-bottom:1.5pt solid #1a2a4a; }
+  #relContPrintDoc h2 { font-size:11pt; margin:12pt 0 4pt; color:#1a2a4a; break-after:avoid; }
+  #relContPrintDoc table { width:100%; border-collapse:collapse; table-layout:auto; }
+  #relContPrintDoc th { text-align:left; font-size:8.5pt; background:#e8edf4; color:#1a2a4a; padding:3pt 4pt; border-bottom:1pt solid #1a2a4a; }
+  #relContPrintDoc td { padding:3pt 4pt; vertical-align:top; border-bottom:.25pt solid #ccc; font-size:9pt; }
+  #relContPrintDoc tr { break-inside:avoid; }
+  #relContPrintDoc td.rc-num, #relContPrintDoc th.rc-num { text-align:right; white-space:nowrap; }
+  #relContPrintDoc .rc-atraso { color:#b00020; font-weight:700; }
+  #relContPrintDoc .rc-total { font-size:9pt; margin-top:6pt; }
   #captPrintDoc { display:none; }
   body.printing-capt * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
   body.printing-capt html, body.printing-capt body { background:#fff !important; margin:0 !important; padding:0 !important; height:auto !important; overflow:visible !important; }
@@ -18638,6 +18655,7 @@ window.cpRenderFixas=cpRenderFixas;
           <option value="atraso_aluguel">1. Aluguel não pago na data de vencimento</option>
           <option value="venc_renovacao_reajuste">2. Contrato vencido — renovação com reajuste do aluguel</option>
           <option value="venc_renovacao">3. Contrato vencido — necessidade de renovação</option>
+          <option value="renovacao_oferta">14. Contrato a vencer — proposta de renovação</option>
           <option value="titularidade_sabesp">4. Alteração de titularidade — SABESP (água)</option>
           <option value="titularidade_enel">5. Alteração de titularidade — ENEL (energia)</option>
           <option value="titularidade_comgas">6. Alteração de titularidade — COMGÁS (gás)</option>
@@ -18837,6 +18855,29 @@ window.cpRenderFixas=cpRenderFixas;
       <button class="btn-parc-email" onclick="relInadLocEnviarEmail()">✉️ E-mail</button>
       <button class="btn-recibo-print" onclick="relInadLocImprimir()">🖨 Imprimir/PDF</button>
       <button class="loc-btn" onclick="relInadLocCopiarTexto()">📋 Copiar texto</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL RELATÓRIOS DE CONTRATOS: A VENCER (renovação) e ANIVERSÁRIO (reajuste) -->
+<div class="modal-repasse-overlay" id="modalRelContratos">
+  <div class="repasse-wrap" style="width:min(1100px,96vw);max-width:1100px">
+    <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
+      <div class="parceiro-toolbar-title" id="relContTitulo" style="color:var(--accent)"></div>
+      <button class="btn-form-cancel" onclick="document.getElementById('modalRelContratos').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:20px">
+      <div class="loc-note" id="relContNota" style="margin-bottom:12px"></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+        <label style="display:flex;gap:6px;align-items:center">Horizonte
+          <select class="loc-cinput" id="relContDias" onchange="relContRender()" style="width:auto">
+            <option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option>
+            <option value="120">120 dias</option><option value="180">180 dias</option><option value="365">12 meses</option>
+          </select></label>
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="relContIncluirAtrasados" checked onchange="relContRender()"> <span id="relContIncluirLabel"></span></label>
+        <button class="btn-recibo-print" onclick="relContImprimir()">🖨 Imprimir/PDF</button>
+      </div>
+      <div id="relContLista" style="max-height:60vh;overflow:auto"></div>
     </div>
   </div>
 </div>
@@ -19541,6 +19582,12 @@ window.cpRenderFixas=cpRenderFixas;
      enviar) — no papel/PDF impresso pro cliente não faz sentido e só tomaria espaço da
      página única já ajustada acima. */
   body.printing-recibo-loc .contato-envio-section { display:none !important; }
+  @page relcont {
+    size: A4 landscape;
+    margin: 2cm 1.5cm 1.5cm 1.5cm;
+    background: #ffffff;
+    @top-right { content: "Página " counter(page) " de " counter(pages); font-family: 'Segoe UI', sans-serif; font-size: 9pt; font-weight: 600; color: #1a2a4a; vertical-align: bottom; padding-bottom: 6pt; }
+  }
   @page reciboloc {
     size: A4;
     margin: 1.2cm;
@@ -23421,6 +23468,15 @@ window.cpRenderFixas=cpRenderFixas;
         'Solicitamos manifestação sobre o interesse na continuidade da locação, para que possamos providenciar a renovação contratual.'
       ];
     }},
+    renovacao_oferta:{ label:'Contrato a vencer — proposta de renovação', corpo:function(c,ex){
+      var ind=c.indiceReajuste?(', com atualização do aluguel pelo índice '+c.indiceReajuste+', conforme previsto em contrato'):'';
+      return [
+        'Prezado(a) '+(c.locatario||'Locatário')+',',
+        'Informamos que o contrato de locação do imóvel situado em '+(c.end||'—')+', contrato nº '+(c.contrato||'—')+', tem vigência até '+(c.vigFim||'data não informada')+'.',
+        'Gostaríamos de saber se há interesse na renovação da locação por novo prazo'+ind+', para que possamos preparar o aditivo contratual com a devida antecedência.',
+        'Solicitamos a gentileza de nos informar sua manifestação o quanto antes. Ficamos à disposição para qualquer esclarecimento.'
+      ];
+    }},
     titularidade_sabesp:{ label:'Alteração de titularidade — SABESP', corpo:function(c,ex){return avisoTitularidade(c,'água','SABESP');}},
     titularidade_enel:{ label:'Alteração de titularidade — ENEL', corpo:function(c,ex){return avisoTitularidade(c,'energia elétrica','ENEL');}},
     titularidade_comgas:{ label:'Alteração de titularidade — COMGÁS', corpo:function(c,ex){return avisoTitularidade(c,'gás','COMGÁS');}},
@@ -24900,6 +24956,116 @@ window.cpRenderFixas=cpRenderFixas;
       }catch(eL){}
     }
     locRenderContratos();locRender();
+  };
+
+  // ---------- RELATÓRIOS DE CONTRATOS: A VENCER (renovação) e ANIVERSÁRIO (reajuste) ----------
+  // Dois relatórios imprimíveis (paisagem, com "Página X de Y"), com horizonte ajustável.
+  // "A vencer": contratos ativos pela Vigência-fim. "Aniversário": mesma regra da tela de
+  // Reajustes (12 meses após o último reajuste registrado ou, sem registro, após o início da
+  // vigência). Os já vencidos/em atraso saem numa seção à parte, pra não se misturarem aos próximos.
+  var _relContModo='venc';
+  window.relContAbrir=function(modo){
+    _relContModo=(modo==='aniv')?'aniv':'venc';
+    var venc=_relContModo==='venc';
+    document.getElementById('relContTitulo').textContent=venc?'📅 Contratos a vencer — renovação':'📈 Aniversário de contrato — reajuste';
+    document.getElementById('relContNota').textContent=venc
+      ?'Contratos ativos cuja vigência termina dentro do horizonte escolhido, do mais próximo ao mais distante — para oferecer a renovação antes que o contrato passe a vigorar por prazo indeterminado. Os já vencidos aparecem numa seção à parte.'
+      :'Contratos ativos que fazem aniversário (reajuste anual) dentro do horizonte escolhido — 12 meses após o último reajuste registrado ou, se nunca houve registro, após o início da vigência. Os reajustes em atraso aparecem numa seção à parte.';
+    document.getElementById('relContIncluirLabel').textContent=venc?'Incluir contratos já vencidos':'Incluir reajustes em atraso';
+    document.getElementById('relContDias').value=venc?'90':'60';
+    document.getElementById('relContIncluirAtrasados').checked=true;
+    relContRender();
+    document.getElementById('modalRelContratos').classList.add('open');
+  };
+  function relContDados_(){
+    var dias=parseInt(document.getElementById('relContDias').value,10)||90;
+    var incl=document.getElementById('relContIncluirAtrasados').checked;
+    var hoje=new Date();hoje.setHours(0,0,0,0);
+    var venc=_relContModo==='venc';
+    var proximos=[],atrasados=[];
+    (DATA.contratos||[]).forEach(function(c){
+      if(!c.ativo)return;
+      var ref,base=null;
+      if(venc){ref=locParseDataBR_(c.vigFim);}
+      else{
+        base=locParseDataBR_(c.dataUltimoReajuste||c.vigInicio); if(!base)return;
+        ref=new Date(base.getFullYear()+1,base.getMonth(),base.getDate());
+      }
+      if(!ref)return;
+      var d=Math.round((ref-hoje)/86400000);
+      if(d>dias)return;
+      var it={c:c,data:ref,dias:d,base:base,temUlt:!!c.dataUltimoReajuste};
+      if(d<0){if(incl)atrasados.push(it);}else proximos.push(it);
+    });
+    proximos.sort(function(a,b){return a.dias-b.dias;});
+    atrasados.sort(function(a,b){return b.dias-a.dias;});
+    return {dias:dias,proximos:proximos,atrasados:atrasados,venc:venc};
+  }
+  function relContCabec_(venc,print){
+    var th=function(t,cls){return '<th'+(cls?' class="'+cls+'"':'')+'>'+t+'</th>';};
+    return '<tr>'+th('Contrato')+th('Imóvel')+th('Locatário')+(venc?th('Locador'):'')+th('Aluguel atual','rc-num')
+      +(venc?th('Fim da vigência')+th('Prazo')+th('Índice'):th('Índice')+th('Base do cálculo')+th('Próximo reajuste')+th('Situação'))
+      +(print?'':th('Ação'))+'</tr>';
+  }
+  function relContLinha_(it,venc,print){
+    var c=it.c;
+    var prazoTxt=it.dias<0?('venceu há '+(-it.dias)+' dia(s)'):(it.dias===0?'vence hoje':'faltam '+it.dias+' dia(s)');
+    var cls=it.dias<0?' class="rc-atraso"':'';
+    var td=function(t,cl){return '<td'+(cl?' class="'+cl+'"':'')+'>'+t+'</td>';};
+    var acao='';
+    if(!print){
+      if(venc)acao='<button class="loc-btn" style="padding:4px 9px;font-size:11.5px" onclick="relContProporRenovacao(\''+E(c.contrato)+'\','+it.dias+')">✉️ Propor renovação</button>';
+      else acao=(it.dias<=60)?'<button class="loc-btn" style="padding:4px 9px;font-size:11.5px" onclick="relContSimularReajuste(\''+E(c.contrato)+'\')">🧮 Simular</button>':'<span style="font-size:11px;color:var(--muted)">fora dos 60 dias da tela de Reajustes</span>';
+    }
+    return '<tr>'+td(E(c.contrato))+td(E(c.end||'—'))+td(E(c.locatario||'—'))+(venc?td(E(c.locador||'—')):'')+td(BRL(num(c.aluguel)),'rc-num')
+      +(venc
+        ?td(E(c.vigFim||'—'))+'<td'+cls+'>'+prazoTxt+'</td>'+td(E(c.indiceReajuste||'—'))
+        :td(E(c.indiceReajuste||'—'))+td(E(locDataBRfromDate_(it.base))+(it.temUlt?' (último reajuste)':' (início da vigência)'))+td(E(locDataBRfromDate_(it.data)))+'<td'+cls+'>'+(it.dias<0?'atrasado '+(-it.dias)+' dia(s)':(it.dias===0?'hoje':'faltam '+it.dias+' dia(s)'))+'</td>')
+      +(print?'':td(acao))+'</tr>';
+  }
+  function relContSecao_(titulo,itens,venc,print){
+    if(!itens.length)return '';
+    var tot=itens.reduce(function(s,it){return s+num(it.c.aluguel);},0);
+    return (print?'<h2>':'<div style="font-weight:700;color:var(--accent2);margin:14px 0 6px">')+E(titulo)+' ('+itens.length+')'+(print?'</h2>':'</div>')
+      +'<table style="width:100%;border-collapse:collapse;font-size:12.5px"><thead>'+relContCabec_(venc,print)+'</thead><tbody>'
+      +itens.map(function(it){return relContLinha_(it,venc,print);}).join('')+'</tbody></table>'
+      +'<div class="'+(print?'rc-total':'')+'" style="font-size:12px;margin-top:4px">Soma dos aluguéis atuais: <strong>'+BRL(tot)+'</strong></div>';
+  }
+  window.relContRender=function(){
+    var d=relContDados_();
+    var host=document.getElementById('relContLista');
+    if(!d.proximos.length&&!d.atrasados.length){
+      host.innerHTML='<div class="loc-note" style="text-align:center;padding:16px">Nenhum contrato encontrado neste horizonte.</div>';return;
+    }
+    var t1=d.venc?('A vencer nos próximos '+d.dias+' dias'):('Aniversário nos próximos '+d.dias+' dias');
+    var t2=d.venc?'Já vencidos (vigorando por prazo indeterminado, se o inquilino permanece)':'Reajuste em atraso (aniversário já passou)';
+    host.innerHTML=relContSecao_(t1,d.proximos,d.venc,false)+relContSecao_(t2,d.atrasados,d.venc,false);
+  };
+  window.relContProporRenovacao=function(contrato,dias){
+    document.getElementById('modalRelContratos').classList.remove('open');
+    window.avisoAbrir(contrato,dias<0?'venc_renovacao_reajuste':'renovacao_oferta');
+  };
+  window.relContSimularReajuste=function(contrato){
+    document.getElementById('modalRelContratos').classList.remove('open');
+    window.locReajusteAbrir();
+    window.locReajusteSimular(contrato);
+  };
+  window.relContImprimir=function(){
+    var d=relContDados_();
+    if(!d.proximos.length&&!d.atrasados.length){alert('Nada para imprimir neste horizonte.');return;}
+    var venc=d.venc;
+    var t1=venc?('A vencer nos próximos '+d.dias+' dias'):('Aniversário nos próximos '+d.dias+' dias');
+    var t2=venc?'Já vencidos (prazo indeterminado)':'Reajuste em atraso';
+    var html='<h1>'+(venc?'Contratos de locação a vencer — renovação':'Aniversário de contratos de locação — reajuste')+'</h1>'
+      +'<p class="rc-sub">Emitido em '+new Date().toLocaleDateString('pt-BR')+' · horizonte: '+d.dias+' dias · Escritório Adenilson Borges — OAB/SP 335.600</p>'
+      +relContSecao_(t1,d.proximos,venc,true)+relContSecao_(t2,d.atrasados,venc,true);
+    var doc=document.getElementById('relContPrintDoc');
+    if(!doc){doc=document.createElement('div');doc.id='relContPrintDoc';document.body.appendChild(doc);}
+    doc.innerHTML=html;
+    var tit=document.title;
+    document.title=(venc?'Contratos a vencer':'Aniversario de contratos')+' - '+new Date().toISOString().slice(0,10);
+    imprimirComClasse_('printing-rel-cont',200);
+    setTimeout(function(){document.title=tit;},4000);
   };
 
   // ---------- REAJUSTE ANUAL DE ALUGUEL ----------
