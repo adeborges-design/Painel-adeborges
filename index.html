@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark-mode">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -2960,6 +2960,43 @@
 
   .tooltip:hover::after { opacity: 1; }
 </style>
+<style id="eixoCamposBusca">
+/* Campos de busca/filtro: mais visíveis (fundo e borda mais claros que o cartão ao redor, lupa colorida,
+   anel de foco) e menos largos (máx. 460px). Vale pra qualquer campo cujo id/placeholder indique busca. */
+.search-input, .hon-filter-input, input[type="search"],
+input[id*="Busca"], input[id*="busca"], input[id*="Search"],
+input[placeholder^="Buscar"], input[placeholder^="Filtrar"], input[placeholder^="Pesquisar"], input[placeholder^="Procurar"] {
+  background-color: var(--surface2) !important;
+  border: 1.5px solid var(--border2) !important;
+  border-radius: 9px !important;
+  color: var(--text);
+  font-size: 13.5px;
+  padding: 7px 12px 7px 36px !important;
+  width: 100%;
+  max-width: 460px !important;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.16);
+  background-repeat: no-repeat;
+  background-position: 11px center;
+  background-size: 15px 15px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232f6fb3' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  transition: border-color .15s, box-shadow .15s;
+}
+html.dark-mode .search-input, html.dark-mode .hon-filter-input, html.dark-mode input[type="search"],
+html.dark-mode input[id*="Busca"], html.dark-mode input[id*="busca"], html.dark-mode input[id*="Search"],
+html.dark-mode input[placeholder^="Buscar"], html.dark-mode input[placeholder^="Filtrar"], html.dark-mode input[placeholder^="Pesquisar"], html.dark-mode input[placeholder^="Procurar"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236ba3e0' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+  box-shadow: inset 0 1px 3px rgba(0,0,0,.35);
+}
+.search-input:focus, .hon-filter-input:focus, input[type="search"]:focus,
+input[id*="Busca"]:focus, input[id*="busca"]:focus, input[id*="Search"]:focus,
+input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[placeholder^="Pesquisar"]:focus, input[placeholder^="Procurar"]:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(107,163,224,.28);
+}
+/* Quando já existe uma lupa desenhada ao lado (svg do .search-input-wrap), não duplica o ícone. */
+.search-input-wrap .search-input { background-image: none !important; }
+.search-input-wrap svg { color: var(--accent); width: 15px; height: 15px; }
+</style>
 </head>
 <body>
 <!-- Sugestões de autocomplete pro campo "Tipo de Ação" (Processos > Novo/Editar) — reúne os
@@ -3432,7 +3469,9 @@
   };
   (function(){
     try{
-      if(localStorage.getItem('lexflow_dark_mode')==='1'){document.documentElement.classList.add('dark-mode');}
+      // Sempre abre no tema escuro (decisão do usuário, dez/2026): a preferência salva não é mais
+      // usada na abertura; o botão ☀️/🌙 continua valendo só até recarregar a página.
+      document.documentElement.classList.add('dark-mode');
     }catch(e){}
   })();
 </script>
@@ -15945,7 +15984,7 @@ function renderContas(){
   +cpBlocoResumoHtml('escritorio')
   +cpBlocoResumoHtml('locacao')
   +'<div id="cpCartoes" class="cp-cartoes"><div class="cp-cc-title" style="display:flex;align-items:center;justify-content:space-between">💳 Cartões de Crédito <span style="display:flex;align-items:center;gap:8px;font-size:11px;font-family:inherit"><span id="cpCartoesSalvoMsg" style="color:var(--green);opacity:0;transition:opacity .3s;font-weight:700">✓ Salvo!</span><button class="cp-btn" style="font-size:11px;padding:5px 10px" onclick="cpSalvarCartoesBtn()">💾 Salvar limites e datas</button></span></div>'
-  +'<div style="margin:10px 0 4px"><input type="text" class="search-input" id="cpCartaoBusca" placeholder="🔎 Buscar uma compra em todos os cartões (descrição, categoria ou observação)..." oninput="cpBuscarEmCartoes()" style="width:100%"></div>'
+  +'<div style="margin:10px 0 4px"><input type="text" class="search-input" id="cpCartaoBusca" placeholder="Buscar uma compra em todos os cartões (descrição, categoria ou observação)..." oninput="cpBuscarEmCartoes()" style="width:100%"></div>'
   +'<div id="cpCartaoBuscaResultados"></div>'
   +'<div class="cp-cc-grid" id="cpCartoesGrid"></div></div>'
   +'<div class="cp-cartoes" style="margin-top:16px"><div class="cp-cc-title" style="cursor:pointer" onclick="cpToggleQuadro_(\'cpFixasLista\')">📌 Contas Fixas (recorrência mensal) <span style="font-size:11px;color:var(--muted);font-weight:400">— clique para mostrar/ocultar</span></div><div id="cpFixasLista" style="display:none"></div></div>'
@@ -17403,7 +17442,7 @@ window.cpRenderFixas=cpRenderFixas;
       </div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
-        <input class="loc-cinput" id="locContratosBusca" type="text" placeholder="🔎 Buscar por contrato, locador, locatário ou endereço..." style="max-width:360px;flex:1" oninput="locRenderContratos()">
+        <input class="loc-cinput" id="locContratosBusca" type="text" placeholder="Buscar por contrato, locador, locatário ou endereço..." style="max-width:360px;flex:1" oninput="locRenderContratos()">
         <span id="locContratosBuscaCont" style="font-size:12px;color:var(--muted)"></span>
       </div>
       <div class="loc-table-wrap">
@@ -27785,7 +27824,6 @@ window.cpRenderFixas=cpRenderFixas;
   window.toggleDarkMode=function(){
     var isDark=document.documentElement.classList.toggle('dark-mode');
     document.querySelectorAll('.theme-toggle-btn').forEach(function(b){b.textContent=isDark?'☀️':'🌙';});
-    try{localStorage.setItem('lexflow_dark_mode',isDark?'1':'0');}catch(e){}
   };
   // Análise do caso com IA: chama a API da Anthropic direto do navegador (sem intermediário).
   // A chave (sk-ant-...) fica guardada só neste navegador (localStorage), nunca no código nem no GitHub.
