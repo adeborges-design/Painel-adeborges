@@ -24220,8 +24220,19 @@ window.cpRenderFixas=cpRenderFixas;
   function gerarReciboLocImagemFileParaEmail_(){
     var cardEl=document.getElementById('reciboLocCard');
     var dpr=window.devicePixelRatio||1;
-    var escala=Math.max(3,2*dpr);
-    return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:escala}).catch(function(){
+    // Escala limitada a 3x: em telas com dpr alto (2x*2=4x) o html2canvas travava a página
+    // ("Página sem resposta"). Além disso, na cópia do documento o html2canvas só precisa do
+    // modal aberto — remove do clone o restante da página (que é enorme) pra não processar tudo.
+    var escala=Math.min(3,Math.max(2,1.5*dpr));
+    var podarClone=function(doc){
+      try{
+        var card=doc.getElementById('reciboLocCard');if(!card)return;
+        var topo=card;while(topo.parentElement&&topo.parentElement!==doc.body)topo=topo.parentElement;
+        if(topo.parentElement!==doc.body)return;
+        Array.prototype.slice.call(doc.body.children).forEach(function(n){if(n!==topo)n.remove();});
+      }catch(e){}
+    };
+    return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:escala,html2canvas:{onclone:podarClone}}).catch(function(){
       // Falhou (ex.: imagem grande demais na escala alta): tenta de novo numa escala menor.
       return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:2});
     });
