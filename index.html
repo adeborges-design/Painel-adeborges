@@ -17436,6 +17436,12 @@ window.cpRenderFixas=cpRenderFixas;
         <div class="loc-cfield full"><label>Observações (ex.: co-proprietários)</label><input class="loc-cinput" id="lc-obs" placeholder="Co-proprietarios: Fulano, Beltrano..."></div>
         <div class="loc-cfield"><label>Contrato de administração</label><select class="loc-cinput" id="lc-adm-status"><option value="">Não informado</option><option value="Sim">Sim — já existe contrato assinado</option><option value="Em elaboração">Em elaboração / aguardando assinatura</option><option value="Não">Não — ainda não existe</option></select></div>
         <div class="loc-cfield"><label>Data de assinatura do contrato de administração</label><input class="loc-cinput" id="lc-adm-data" type="date"></div>
+        <div class="loc-cfield full" id="lc-hist-wrap" style="border:1px solid var(--border2);border-radius:8px;padding:10px 12px">
+          <label style="font-weight:600">Histórico do valor do aluguel</label>
+          <div style="font-size:12px;color:var(--muted);margin:2px 0 8px">Registre o valor inicial e cada reajuste. Informe o percentual (o valor é calculado) ou o valor (o percentual é calculado). Isto é só registro: não altera o aluguel atual do contrato, que continua no campo "Aluguel". Os reajustes aplicados pela tela de Reajustes entram aqui automaticamente.</div>
+          <div id="lc-hist-box"></div>
+          <button type="button" class="loc-btn" style="margin-top:8px" onclick="lcHistAdd()">+ Adicionar reajuste</button>
+        </div>
         <div class="loc-cform-actions">
           <span class="msg" id="lc-msg"></span>
           <button class="loc-btn" onclick="locNovoContrato()">Limpar</button>
@@ -20063,7 +20069,7 @@ window.cpRenderFixas=cpRenderFixas;
       var mc=hidx(rc[0]);
       var contratos=rc.slice(1).filter(function(x){return x[0];}).map(function(row){
         var obs=String(cell(row,mc,'Observacoes')||'');
-        return {id:String(cell(row,mc,'ID')),contrato:String(cell(row,mc,'Contrato')),locador:cell(row,mc,'Locador'),locatario:cell(row,mc,'Locatario'),cpfLocador:cell(row,mc,'CPF Locador'),cpfLocatario:cell(row,mc,'CPF Locatario'),tipoLocacao:cell(row,mc,'Tipo Locacao'),tipoImovel:cell(row,mc,'Tipo Imovel'),cep:cell(row,mc,'CEP'),dataUltimoReajuste:cell(row,mc,'Data Ultimo Reajuste'),end:cell(row,mc,'Endereco'),aluguel:num(cell(row,mc,'Aluguel')),taxaPct:num(cell(row,mc,'Taxa Perc')),enviaConfirmacao:String(cell(row,mc,'Envia Confirmacao Recebimento')).trim().toLowerCase()==='sim',taxaIncideEncargos:String(cell(row,mc,'Taxa Incide Encargos')).toLowerCase()==='sim',venc:cell(row,mc,'Dia Vencimento'),rep:cell(row,mc,'Dia Repasse'),ativo:String(cell(row,mc,'Ativo')).toLowerCase()==='sim',motivoEncerramento:cell(row,mc,'Motivo Encerramento'),dataEncerramento:cell(row,mc,'Data Encerramento'),obsEncerramento:cell(row,mc,'Observacoes Encerramento'),condAdmin:cell(row,mc,'Administradora Condominio'),condSite:cell(row,mc,'Site Administradora'),condUsuario:cell(row,mc,'Usuario Administradora'),condSenha:cell(row,mc,'Senha Administradora'),sindicoNome:cell(row,mc,'Sindico Nome'),sindicoEmail:cell(row,mc,'Sindico Email'),sindicoTelefone:cell(row,mc,'Sindico Telefone'),obs:obs,condominioPadrao:num(cell(row,mc,'Condominio Padrao')),iptuParcela:num(cell(row,mc,'IPTU Parcela')),multaAtrasoPct:num(cell(row,mc,'Multa Atraso Perc')),jurosMoraPct:num(cell(row,mc,'Juros Mora Perc')),multaRescTipo:cell(row,mc,'Multa Rescisoria Tipo'),multaRescMultiplo:cell(row,mc,'Multa Rescisoria Multiplo'),multaRescValor:num(cell(row,mc,'Multa Rescisoria Valor')),contaRecebimento:cell(row,mc,'Conta Recebimento')||'escritorio',bancoLocador:cell(row,mc,'Banco Locador'),agenciaLocador:cell(row,mc,'Agencia Locador'),contaLocador:cell(row,mc,'Conta Locador'),pixLocador:cell(row,mc,'Pix Locador'),anotacoesInquilino:cell(row,mc,'Anotacoes Inquilino'),anotacoesLocador:cell(row,mc,'Anotacoes Locador'),admStatus:String(cell(row,mc,'Contrato Administracao')||''),admData:cell(row,mc,'Data Contrato Administracao'),vigInicio:cell(row,mc,'Data Inicio Contrato'),vigFim:cell(row,mc,'Data Fim Contrato'),indiceReajuste:cell(row,mc,'Indice Reajuste'),
+        return {id:String(cell(row,mc,'ID')),contrato:String(cell(row,mc,'Contrato')),locador:cell(row,mc,'Locador'),locatario:cell(row,mc,'Locatario'),cpfLocador:cell(row,mc,'CPF Locador'),cpfLocatario:cell(row,mc,'CPF Locatario'),tipoLocacao:cell(row,mc,'Tipo Locacao'),tipoImovel:cell(row,mc,'Tipo Imovel'),cep:cell(row,mc,'CEP'),dataUltimoReajuste:cell(row,mc,'Data Ultimo Reajuste'),end:cell(row,mc,'Endereco'),aluguel:num(cell(row,mc,'Aluguel')),taxaPct:num(cell(row,mc,'Taxa Perc')),enviaConfirmacao:String(cell(row,mc,'Envia Confirmacao Recebimento')).trim().toLowerCase()==='sim',taxaIncideEncargos:String(cell(row,mc,'Taxa Incide Encargos')).toLowerCase()==='sim',venc:cell(row,mc,'Dia Vencimento'),rep:cell(row,mc,'Dia Repasse'),ativo:String(cell(row,mc,'Ativo')).toLowerCase()==='sim',motivoEncerramento:cell(row,mc,'Motivo Encerramento'),dataEncerramento:cell(row,mc,'Data Encerramento'),obsEncerramento:cell(row,mc,'Observacoes Encerramento'),condAdmin:cell(row,mc,'Administradora Condominio'),condSite:cell(row,mc,'Site Administradora'),condUsuario:cell(row,mc,'Usuario Administradora'),condSenha:cell(row,mc,'Senha Administradora'),sindicoNome:cell(row,mc,'Sindico Nome'),sindicoEmail:cell(row,mc,'Sindico Email'),sindicoTelefone:cell(row,mc,'Sindico Telefone'),obs:obs,condominioPadrao:num(cell(row,mc,'Condominio Padrao')),iptuParcela:num(cell(row,mc,'IPTU Parcela')),multaAtrasoPct:num(cell(row,mc,'Multa Atraso Perc')),jurosMoraPct:num(cell(row,mc,'Juros Mora Perc')),multaRescTipo:cell(row,mc,'Multa Rescisoria Tipo'),multaRescMultiplo:cell(row,mc,'Multa Rescisoria Multiplo'),multaRescValor:num(cell(row,mc,'Multa Rescisoria Valor')),contaRecebimento:cell(row,mc,'Conta Recebimento')||'escritorio',bancoLocador:cell(row,mc,'Banco Locador'),agenciaLocador:cell(row,mc,'Agencia Locador'),contaLocador:cell(row,mc,'Conta Locador'),pixLocador:cell(row,mc,'Pix Locador'),anotacoesInquilino:cell(row,mc,'Anotacoes Inquilino'),anotacoesLocador:cell(row,mc,'Anotacoes Locador'),admStatus:String(cell(row,mc,'Contrato Administracao')||''),aluguelInicial:cell(row,mc,'Aluguel Inicial'),histAluguel:cell(row,mc,'Historico Aluguel'),admData:cell(row,mc,'Data Contrato Administracao'),vigInicio:cell(row,mc,'Data Inicio Contrato'),vigFim:cell(row,mc,'Data Fim Contrato'),indiceReajuste:cell(row,mc,'Indice Reajuste'),
           telLocador1:cell(row,mc,'Telefone Locador 1'),telLocador2:cell(row,mc,'Telefone Locador 2'),emailLocador1:cell(row,mc,'Email Locador 1'),emailLocador2:cell(row,mc,'Email Locador 2'),
           telLocatario1:cell(row,mc,'Telefone Locatario 1'),telLocatario2:cell(row,mc,'Telefone Locatario 2'),emailLocatario1:cell(row,mc,'Email Locatario 1'),emailLocatario2:cell(row,mc,'Email Locatario 2'),
           repLocatarioNome:cell(row,mc,'Representante Locatario Nome'),
@@ -24707,6 +24713,7 @@ window.cpRenderFixas=cpRenderFixas;
      'lc-gar-cob-energia-base','lc-gar-cob-agua-base','lc-gar-cob-gas-base'
     ].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
     try{locGarCobAtualizarMultiplicadores_();}catch(e){}
+    lcHist=[];lcHistIni='';lcHistRender();
     document.getElementById('lc-conta-recebimento').value='escritorio';
     // Juros de mora: sugere 1% ao mês por padrão (o mais comum em contrato de locação) — só
     // em contrato NOVO; ao editar um já existente, o valor gravado é que prevalece (abaixo).
@@ -24877,6 +24884,7 @@ window.cpRenderFixas=cpRenderFixas;
     try{locToggleEncerramento();}catch(e){}
     document.getElementById('lc-obs').value=c.obs||'';
     document.getElementById('lc-adm-status').value=c.admStatus||'';
+    lcHist=lcHistParse_(c.histAluguel).map(function(x){return {d:x.d&&String(x.d).indexOf('/')>0?locIsoFromBR(x.d):(x.d||''),p:x.p==null?'':x.p,v:x.v==null?'':x.v,o:x.o||''};});lcHistIni=(c.aluguelInicial===''||c.aluguelInicial==null)?'':String(num(c.aluguelInicial)).replace('.',',');lcHistRender();
     document.getElementById('lc-adm-data').value=locIsoFromBR(c.admData);
     document.getElementById('lc-tel-locador-1').value=c.telLocador1||'';
     document.getElementById('lc-tel-locador-2').value=c.telLocador2||'';
@@ -24966,6 +24974,8 @@ window.cpRenderFixas=cpRenderFixas;
       'Sindico Telefone':document.getElementById('lc-sindico-telefone').value.trim(),
       'Observacoes':document.getElementById('lc-obs').value.trim(),
       'Contrato Administracao':document.getElementById('lc-adm-status').value,
+      'Aluguel Inicial':lcHistIni===''?'':num(lcHistIni),
+      'Historico Aluguel':lcHistSerializa_(),
       'Data Contrato Administracao':locDtBRfromInput(document.getElementById('lc-adm-data').value),
       'Condominio Padrao':num(document.getElementById('lc-condominio').value),
       'IPTU Parcela':num(document.getElementById('lc-iptu').value),
@@ -25038,6 +25048,7 @@ window.cpRenderFixas=cpRenderFixas;
     // "Data Ultimo Reajuste" não é campo do formulário (é controlada pelo fluxo de Reajustes) —
     // preserva o valor do registro anterior pra não perder o histórico ao editar o contrato.
     novo.dataUltimoReajuste=antigo?antigo.dataUltimoReajuste:'';
+    novo.aluguelInicial=campos['Aluguel Inicial'];novo.histAluguel=campos['Historico Aluguel'];
     novo.admStatus=campos['Contrato Administracao'];novo.admData=campos['Data Contrato Administracao'];
     // Senha do locador/locatário: gera na primeira vez que o CPF/CNPJ dele aparece preenchido —
     // nunca troca uma senha que já existe, pra não invalidar uma que a pessoa já recebeu.
@@ -25189,6 +25200,67 @@ window.cpRenderFixas=cpRenderFixas;
     imprimirComClasse_('printing-rel-cont',200);
     setTimeout(function(){document.title=tit;},4000);
   };
+
+  // ---------- HISTÓRICO DO VALOR DO ALUGUEL (valor inicial + reajustes) ----------
+  // Guardado no próprio contrato: coluna "Aluguel Inicial" (número) e "Historico Aluguel" (JSON:
+  // [{d:'dd/mm/aaaa', p:percentual, v:novo valor, o:obs}]). Só registro; não muda o aluguel atual.
+  var lcHist=[],lcHistIni='';
+  function lcHistParse_(t){
+    if(!t)return [];
+    try{var a=JSON.parse(t);return Array.isArray(a)?a:[];}catch(e){return [];}
+  }
+  function lcHistSerializa_(){
+    var a=lcHist.filter(function(x){return x.d||x.v!=='';}).map(function(x){return {d:locDtBRfromInput(x.d),p:x.p===''?'':num(x.p),v:x.v===''?'':num(x.v),o:x.o||''};});
+    a.sort(function(x,y){var dx=locParseDataBR_(x.d),dy=locParseDataBR_(y.d);return (dx?dx.getTime():0)-(dy?dy.getTime():0);});
+    return a.length?JSON.stringify(a):'';
+  }
+  function lcHistFmt_(n){return n===''||n==null||isNaN(n)?'':String(Math.round(num(n)*100)/100).replace('.',',');}
+  window.lcHistAdd=function(){lcHist.push({d:'',p:'',v:'',o:''});lcHistRender();};
+  window.lcHistDel=function(i){lcHist.splice(i,1);lcHistRender();};
+  window.lcHistIniChange=function(v){lcHistIni=v;lcHistRecalc_(0);lcHistRender();};
+  window.lcHistChange=function(i,campo,v){
+    var x=lcHist[i];if(!x)return;
+    if(campo==='d')x.d=v;
+    else if(campo==='p'){x.p=v===''?'':num(v);var prev=lcHistPrev_(i);if(x.p!==''&&prev)x.v=Math.round(prev*(1+x.p/100)*100)/100;}
+    else if(campo==='v'){x.v=v===''?'':num(v);var pr=lcHistPrev_(i);if(x.v!==''&&pr)x.p=Math.round((x.v/pr-1)*10000)/100;}
+    lcHistRecalc_(i+1);
+    lcHistRender();
+  };
+  function lcHistPrev_(i){
+    if(i===0)return lcHistIni===''?0:num(lcHistIni);
+    var p=lcHist[i-1];return p&&p.v!==''?num(p.v):0;
+  }
+  // Se um valor anterior mudou, recalcula o valor das linhas seguintes a partir do percentual informado.
+  function lcHistRecalc_(from){
+    for(var k=from;k<lcHist.length;k++){
+      var pr=lcHistPrev_(k),x=lcHist[k];
+      if(pr&&x.p!==''&&x.p!=null)x.v=Math.round(pr*(1+num(x.p)/100)*100)/100;
+    }
+  }
+  function lcHistRender(){
+    var box=document.getElementById('lc-hist-box');if(!box)return;
+    lcHist.sort(function(x,y){return (x.d||'9999')<(y.d||'9999')?-1:((x.d||'9999')>(y.d||'9999')?1:0);});
+    var inp='class="loc-cinput" style="width:100%"';
+    var h='<div style="display:grid;grid-template-columns:110px 1fr 1fr 1fr 34px;gap:6px 8px;align-items:center;font-size:12px">'
+      +'<div style="color:var(--muted)">Início</div><div style="color:var(--muted)">Data</div><div style="color:var(--muted)">Percentual (%)</div><div style="color:var(--muted)">Valor (R$)</div><div></div>'
+      +'<div><b>Valor inicial</b></div><div style="color:var(--muted)">'+E(document.getElementById('lc-vig-inicio')&&document.getElementById('lc-vig-inicio').value?locDtBRfromInput(document.getElementById('lc-vig-inicio').value):'—')+'</div><div></div>'
+      +'<div><input '+inp+' inputmode="decimal" value="'+E(lcHistIni)+'" placeholder="0,00" onchange="lcHistIniChange(this.value)"></div><div></div>';
+    lcHist.forEach(function(x,i){
+      var dIso=x.d&&x.d.indexOf('/')>0?locIsoFromBR(x.d):x.d;
+      h+='<div><b>'+(i+1)+'º reajuste</b></div>'
+        +'<div><input '+inp+' type="date" value="'+E(dIso||'')+'" onchange="lcHistChange('+i+',\'d\',this.value)"></div>'
+        +'<div><input '+inp+' inputmode="decimal" value="'+E(lcHistFmt_(x.p))+'" placeholder="ex.: 4,5" onchange="lcHistChange('+i+',\'p\',this.value)"></div>'
+        +'<div><input '+inp+' inputmode="decimal" value="'+E(lcHistFmt_(x.v))+'" placeholder="0,00" onchange="lcHistChange('+i+',\'v\',this.value)"></div>'
+        +'<div><button type="button" class="loc-btn-edit" title="Remover" onclick="lcHistDel('+i+')">✕</button></div>';
+    });
+    h+='</div>';
+    var ultimo=lcHist.length?lcHist[lcHist.length-1].v:'';
+    var atual=document.getElementById('lc-aluguel')?num(document.getElementById('lc-aluguel').value):0;
+    if(ultimo!==''&&atual&&Math.abs(num(ultimo)-atual)>0.009)h+='<div style="font-size:12px;color:var(--yellow);margin-top:6px">Atenção: o último valor do histórico ('+BRL(num(ultimo))+') é diferente do aluguel atual do cadastro ('+BRL(atual)+').</div>';
+    box.innerHTML=h;
+  }
+  window.lcHistRender=lcHistRender;
+  window.lcHistSerializa_=lcHistSerializa_;
 
   // ---------- CONTRATO DE ADMINISTRAÇÃO DE LOCAÇÃO ----------
   // Gera o contrato (mandato oneroso) entre o locador e o Dr. Adenilson, com assinatura eletrônica
@@ -25471,7 +25543,13 @@ window.cpRenderFixas=cpRenderFixas;
     c.dataUltimoReajuste=dataReajusteBR;
     logAuditoria_('Reajuste aplicado',contrato,'De '+BRL(valorAnterior)+' para '+BRL(valorNovo)+' ('+(c.indiceReajuste||'sem índice')+(pct?' '+pct.toFixed(2)+'%':'')+(integral?'':' — valor negociado')+')');
     if(live){
-      var campos={'Aluguel':valorNovo,'Data Ultimo Reajuste':dataReajusteBR};
+      var hh=lcHistParse_(c.histAluguel);
+      if(!hh.some(function(x){return x.d===dataReajusteBR;})){
+        if((c.aluguelInicial===''||c.aluguelInicial==null)&&!hh.length)c.aluguelInicial=valorAnterior;
+        hh.push({d:dataReajusteBR,p:Math.round((valorNovo/valorAnterior-1)*10000)/100,v:valorNovo,o:integral?'':'negociado'});
+        c.histAluguel=JSON.stringify(hh);
+      }
+      var campos={'Aluguel':valorNovo,'Data Ultimo Reajuste':dataReajusteBR,'Aluguel Inicial':c.aluguelInicial===''||c.aluguelInicial==null?'':num(c.aluguelInicial),'Historico Aluguel':c.histAluguel};
       try{fetch(URL_AS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'atualizar_locc',id:c.id,campos:campos})});}catch(e){}
       var historico={acao:'lancar_locreaj',campos:{
         'Contrato':contrato,'Data Reajuste':dataReajusteBR,'Indice':c.indiceReajuste||'',
