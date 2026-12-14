@@ -3219,8 +3219,9 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
       }
       for (var k in extra) if (k !== 'onclone') cfg[k] = extra[k];
       return html2canvas(el, cfg).then(function (canvas) {
-        return new Promise(function (resolve) {
+        return new Promise(function (resolve, reject) {
           canvas.toBlob(function (blob) {
+            if (!blob) { reject(new Error('imagem grande demais para o navegador')); return; }
             resolve(new File([blob], filename, { type: 'image/png' }));
           }, 'image/png');
         });
@@ -3344,9 +3345,14 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
           alert('Este navegador não permite copiar a imagem direto. Use "📸 Foto" ou "Salvar PNG" e anexe manualmente.');
           return;
         }
-        return getFile().then(function (file) {
-          return navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]);
-        }).then(function () {
+        // A Clipboard API só aceita a escrita enquanto o clique ainda "vale" (poucos segundos); a
+        // geração da imagem (html2canvas em escala alta) pode passar disso e o navegador recusa
+        // com erro de permissão. Por isso o ClipboardItem recebe a PROMISE da imagem, chamada já
+        // dentro do clique: o navegador espera a imagem ficar pronta sem perder a permissão.
+        var promessaImg = getFile().then(function (file) {
+          return (file && file.type === 'image/png') ? file : new Blob([file], { type: 'image/png' });
+        });
+        return navigator.clipboard.write([new ClipboardItem({ 'image/png': promessaImg })]).then(function () {
           var tmp = document.createElement('div');
           tmp.style.cssText = 'position:fixed;top:20px;right:20px;background:#4caf7d;color:#000;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;';
           tmp.textContent = opts.msg || 'Imagem copiada! Cole com Ctrl+V no corpo do e-mail.';
@@ -24215,7 +24221,10 @@ window.cpRenderFixas=cpRenderFixas;
     var cardEl=document.getElementById('reciboLocCard');
     var dpr=window.devicePixelRatio||1;
     var escala=Math.max(3,2*dpr);
-    return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:escala});
+    return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:escala}).catch(function(){
+      // Falhou (ex.: imagem grande demais na escala alta): tenta de novo numa escala menor.
+      return ShareKit.gerarImagemFile(cardEl,'recibo-locacao.png',{bg:'#0d1525',scale:2});
+    });
   }
   function _reciboLocTexto(){
     var contrato=_reciboLocContrato; if(!contrato)return '';
