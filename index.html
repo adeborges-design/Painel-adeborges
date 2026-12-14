@@ -17183,6 +17183,7 @@ window.cpRenderFixas=cpRenderFixas;
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';locAuditoriaAbrir()">📜 Histórico</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';avisoAbrir()">✉️ Cartas</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';cadmAbrir()" title="Gera o contrato de administração da locação, com assinatura eletrônica e sem testemunhas">📑 Contrato de administração</button>
+          <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';evolAbrir()" title="Valor inicial e reajustes do aluguel, com percentuais">💲 Evolução do aluguel</button>
         </div>
       </div>
       <div class="loc-dropdown-wrap" style="position:relative;display:inline-block">
@@ -18515,7 +18516,7 @@ window.cpRenderFixas=cpRenderFixas;
       </div>
       <div class="atend-footer">
         Dúvidas? Ligue ou envie mensagem.<br>
-        <strong>ADENILSON BORGES DA SILVA - OAB/SP 335.600 - (11) 99931-3712</strong>
+        <strong>ADENILSON BORGES DA SILVA - CRECI 79505-F - (11) 99931-3712</strong>
       </div>
     </div>
 
@@ -18930,6 +18931,22 @@ window.cpRenderFixas=cpRenderFixas;
   </div>
 </div>
 
+<div class="modal-repasse-overlay" id="modalEvolAluguel">
+  <div class="repasse-wrap" style="width:min(900px,96vw);max-width:900px">
+    <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
+      <div class="parceiro-toolbar-title" style="color:var(--accent)">💲 Evolução do valor do aluguel</div>
+      <button class="btn-form-cancel" onclick="document.getElementById('modalEvolAluguel').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:20px;max-height:82vh;overflow-y:auto">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+        <select class="loc-cinput" id="evol-contrato" onchange="evolRender()" style="flex:1;min-width:260px"></select>
+        <button class="btn-recibo-print" onclick="evolImprimir()">🖨 Imprimir / Salvar em PDF</button>
+      </div>
+      <div id="evol-doc" style="background:#fff;color:#000;padding:24px 28px;border-radius:6px;font-family:'Segoe UI',sans-serif;font-size:11pt;line-height:1.15"></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-repasse-overlay" id="modalContratoAdm">
   <div class="repasse-wrap" style="width:min(1100px,96vw);max-width:1100px">
     <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
@@ -18955,7 +18972,7 @@ window.cpRenderFixas=cpRenderFixas;
         <div class="loc-cfield" style="grid-column:1/-1"><label>Conta/Pix do contratante para o repasse</label><input class="loc-cinput" id="cadm-conta"></div>
         <div class="loc-cfield" style="grid-column:1/-1"><label>E-mail(s) do contratante (assinatura e comunicações)</label><input class="loc-cinput" id="cadm-email-locador"></div>
         <div class="loc-cfield" style="grid-column:1/-1"><label>Pessoa jurídica para a transferência (opcional — nome/CNPJ; em branco = cláusula genérica)</label><input class="loc-cinput" id="cadm-pj" placeholder="Razão social e CNPJ, se já definida"></div>
-        <div class="loc-cfield"><label>Comissão de intermediação (só se usar, exige CRECI)</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cadm-com-on"> incluir cláusula</label></div>
+        <div class="loc-cfield"><label>Comissão de intermediação (CRECI 79505-F)</label><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="cadm-com-on"> incluir cláusula</label></div>
         <div class="loc-cfield"><label>Comissão (% do 1º aluguel)</label><input class="loc-cinput" id="cadm-com-pct"></div>
         <div class="loc-cfield" style="grid-column:1/-1"><label>Local e data</label><input class="loc-cinput" id="cadm-data"></div>
       </div>
@@ -19375,7 +19392,7 @@ window.cpRenderFixas=cpRenderFixas;
           <div id="resc-res-body"></div>
           <div id="resc-res-obs"></div>
         </div>
-        <div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — <span id="resc-res-emitido"></span></div>
+        <div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712 — <span id="resc-res-emitido"></span></div>
       </div>
 
       <div class="parc-card entr-no-print" id="resc-docs-panel" style="margin-top:16px">
@@ -19438,7 +19455,7 @@ window.cpRenderFixas=cpRenderFixas;
         <div class="parc-card" id="dist-pdf-target">
           <div class="parc-header"><div><div class="parc-header-title">Distrato de Contrato de Locação</div><div class="parc-header-sub" id="dist-res-data"></div></div></div>
           <div class="parc-body resc-editable" id="dist-res-body"></div>
-          <div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — <span id="dist-res-emitido"></span></div>
+          <div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712 — <span id="dist-res-emitido"></span></div>
         </div>
       </div>
     </div>
@@ -19472,7 +19489,7 @@ window.cpRenderFixas=cpRenderFixas;
         <div class="parc-card" id="termo-pdf-target">
           <div class="parc-header"><div><div class="parc-header-title">Termo de Entrega de Chaves</div><div class="parc-header-sub" id="termo-res-data"></div></div></div>
           <div class="parc-body resc-editable" id="termo-res-body"></div>
-          <div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — <span id="termo-res-emitido"></span></div>
+          <div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712 — <span id="termo-res-emitido"></span></div>
         </div>
       </div>
     </div>
@@ -19513,7 +19530,7 @@ window.cpRenderFixas=cpRenderFixas;
         <div class="parc-card" id="laudo-pdf-target">
           <div class="parc-header"><div><div class="parc-header-title">Laudo de Vistoria de Devolução</div><div class="parc-header-sub" id="laudo-res-data"></div></div></div>
           <div class="parc-body resc-editable" id="laudo-res-body"></div>
-          <div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — <span id="laudo-res-emitido"></span></div>
+          <div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712 — <span id="laudo-res-emitido"></span></div>
         </div>
       </div>
     </div>
@@ -19681,6 +19698,18 @@ window.cpRenderFixas=cpRenderFixas;
     background: #ffffff;
   }
 
+  #evolAlugPrintDoc { display:none; }
+  #evol-doc h1, #evolAlugPrintDoc h1 { font-size:14pt; margin:0 0 6pt; color:#1a2a4a; }
+  #evol-doc .ev-sub, #evolAlugPrintDoc .ev-sub { font-size:10.5pt; margin:0 0 14pt; }
+  .ev-tab { width:100%; border-collapse:collapse; font-size:10pt; }
+  .ev-tab th, .ev-tab td { border:1px solid #999; padding:5pt 6pt; text-align:left; color:#000; }
+  .ev-tab th { background:#e8edf5; }
+  .ev-tab td, .ev-tab th { white-space:nowrap; }
+  .ev-tab td:first-child, .ev-tab th:first-child { white-space:normal; }
+  .ev-nota { font-size:9pt; color:#444; margin-top:10pt; }
+  body.printing-evol-aluguel > *:not(#evolAlugPrintDoc) { display:none !important; }
+  body.printing-evol-aluguel #evolAlugPrintDoc { display:block !important; position:static !important; background:#fff !important; color:#000 !important; font-family:'Segoe UI',sans-serif; font-size:11pt; line-height:1.15; page:locprint; }
+  body.printing-evol-aluguel html, body.printing-evol-aluguel body { background:#fff !important; margin:0 !important; }
   #contratoAdmPrintDoc { display:none; }
   #cadm-doc h1, #contratoAdmPrintDoc h1 { font-size:13pt; text-align:center; margin:0 0 12pt; }
   #cadm-doc p, #contratoAdmPrintDoc p { margin:0 0 11pt; text-align:justify; }
@@ -19703,7 +19732,7 @@ window.cpRenderFixas=cpRenderFixas;
   }
   @page locprint:first {
     @bottom-center {
-      content: "Adenilson Borges da Silva — OAB/SP 335.600\A Av. Conselheiro Carrão, 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP, CEP 03402-002  |  adeborges@gmail.com  |  (11) 99931-3712";
+      content: "Adenilson Borges da Silva — CRECI 79505-F\A Av. Conselheiro Carrão, 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP, CEP 03402-002  |  adeborges@gmail.com  |  (11) 99931-3712";
       white-space: pre; text-align: center; vertical-align: top;
       font-family: 'Segoe UI', sans-serif; font-size: 8pt; color: #404040;
       border-top: 0.75pt solid #A8875A; padding-top: 4pt;
@@ -22213,7 +22242,7 @@ window.cpRenderFixas=cpRenderFixas;
     if(c.end)txt+=c.end+'\n';
     if(mensagem)txt+='\n'+b+'MENSAGEM'+b+'\n'+mensagem+'\n';
     txt+=window.AVISO_GOLPE_TEXTO;
-    txt+='\nDúvidas? Ligue ou envie mensagem.\nADENILSON BORGES DA SILVA - OAB/SP 335.600 - (11) 99931-3712';
+    txt+='\nDúvidas? Ligue ou envie mensagem.\nADENILSON BORGES DA SILVA - CRECI 79505-F - (11) 99931-3712';
     return txt;
   }
   window.enviarCardLocWppTexto=ShareKit.enviarWhatsapp(
@@ -22654,14 +22683,14 @@ window.cpRenderFixas=cpRenderFixas;
     }).join('');
     card.innerHTML=
       '<div class="parc-header">'
-      +'<div><div class="parc-header-title">Relatório de Imóveis</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div>'
+      +'<div><div class="parc-header-title">Relatório de Imóveis</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div>'
       +'</div>'
       +'<div class="parc-body">'
       +'<div class="parc-section"><div class="parc-section-label">Locador</div><div class="parc-processo-nome">'+E(nome)+'</div><div class="parc-processo-num">'+imoveis.length+' imóvel(is) administrado(s), '+ativos.length+' ativo(s) — emitido em '+new Date().toLocaleDateString('pt-BR')+'</div></div>'
       +blocos
       +'<div class="parc-section"><div class="parc-section-label">Resumo</div><div class="parc-tarefa-box"><strong>'+BRL(somaAluguel)+'</strong><div style="color:#c8d8f0;font-size:11.5px;margin-top:4px">Soma dos aluguéis dos imóveis ativos (já considerando a fatia de participação em cada um)</div></div></div>'
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712</div>';
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712</div>';
   };
   function relLocadorMontarTexto(nome){
     var imoveis=relLocadorImoveis(nome);
@@ -22669,7 +22698,7 @@ window.cpRenderFixas=cpRenderFixas;
     var ativos=imoveis.filter(function(i){return i.contrato.ativo;});
     var somaAluguel=ativos.reduce(function(s,i){return s+(i.contrato.aluguel||0)*i.pct/100;},0);
     var txt='*RELATÓRIO DE IMÓVEIS*\n';
-    txt+='Escritório Adenilson Borges — OAB/SP 335.600\n';
+    txt+='Escritório Adenilson Borges — CRECI 79505-F\n';
     txt+='Emitido em '+new Date().toLocaleDateString('pt-BR')+'\n';
     txt+='═══════════════════\n\n';
     txt+='*Locador:* '+nome+'\n';
@@ -22685,7 +22714,7 @@ window.cpRenderFixas=cpRenderFixas;
       txt+='－－－－－－－－－－\n\n';
     });
     txt+='\n*TOTAL (imóveis ativos):* '+BRL(somaAluguel)+'\n\n';
-    txt+='Dr. Adenilson Borges da Silva — OAB/SP 335.600\n(11) 99931-3712';
+    txt+='Dr. Adenilson Borges da Silva — CRECI 79505-F\n(11) 99931-3712';
     return txt;
   }
   window.relLocadorImprimir=function(){
@@ -22842,7 +22871,7 @@ window.cpRenderFixas=cpRenderFixas;
     }).join('');
     card.innerHTML=
       '<div class="parc-header">'
-      +'<div><div class="parc-header-title">Relatório de Inadimplência</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div>'
+      +'<div><div class="parc-header-title">Relatório de Inadimplência</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div>'
       +'</div>'
       +'<div class="parc-body">'
       +'<div class="parc-section"><div class="parc-section-label">Locador</div><div class="parc-processo-nome">'+E(nome)+'</div><div class="parc-processo-num">'+d.blocos.length+' imóvel(is) com pendência, '+d.totalMeses+' mês(es) em aberto no total — emitido em '+new Date().toLocaleDateString('pt-BR')+'</div></div>'
@@ -22853,13 +22882,13 @@ window.cpRenderFixas=cpRenderFixas;
       +'<div style="color:#c8d8f0;font-size:11.5px;margin-top:4px">Repasse já considera taxa de administração e demais encargos de cada mês, e a fatia de participação em imóveis com coproprietários.</div>'
       +'</div></div>'
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712</div>';
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712</div>';
   };
   function relInadLocMontarTexto_(nome){
     var d=relInadLocDados_(nome);
     if(!d.blocos.length)return '';
     var txt='*RELATÓRIO DE INADIMPLÊNCIA*\n';
-    txt+='Escritório Adenilson Borges — OAB/SP 335.600\n';
+    txt+='Escritório Adenilson Borges — CRECI 79505-F\n';
     txt+='Emitido em '+new Date().toLocaleDateString('pt-BR')+'\n';
     txt+='═══════════════════\n\n';
     txt+='*Locador:* '+nome+'\n';
@@ -22878,7 +22907,7 @@ window.cpRenderFixas=cpRenderFixas;
     txt+='\n*TOTAL ALUGUEL EM ABERTO:* '+BRL(d.totalGeral)+'\n';
     txt+='*TOTAL REPASSE EM ABERTO:* '+BRL(d.totalGeralRep)+'\n\n';
     txt+=window.AVISO_GOLPE_TEXTO;
-    txt+='Dr. Adenilson Borges da Silva — OAB/SP 335.600\n(11) 99931-3712';
+    txt+='Dr. Adenilson Borges da Silva — CRECI 79505-F\n(11) 99931-3712';
     return txt;
   }
   window.relInadLocImprimir=function(){
@@ -23349,7 +23378,7 @@ window.cpRenderFixas=cpRenderFixas;
       '<div class="parc-section"><div class="parc-section-label">Dados Bancários do Locador (Repasse)</div><div class="parc-box">'+reciboLocContaHtml(relLocadorDadosBancarios(nome,imoveis))+'</div></div>' : '';
     card.innerHTML=
       '<div class="parc-header">'
-      +'<div><div class="parc-header-title">Aluguéis Recebidos a serem Repassados</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div>'
+      +'<div><div class="parc-header-title">Aluguéis Recebidos a serem Repassados</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div>'
       +'</div>'
       +'<div class="parc-body">'
       +'<div class="parc-section"><div class="parc-section-label">Locador</div><div class="parc-processo-nome">'+E(nome)+'</div><div class="parc-processo-num">Referente a '+E(mesExtenso(mes))+' — '+qtdAptos+' imóvel(is) apto(s) a repassar'+((linhas.length-qtdAptos)?' (+ '+(linhas.length-qtdAptos)+' pago(s) pela seguradora)':'')+((naoRecebidos||jaRepassados)?' <span style="color:var(--yellow)">— '+[naoRecebidos?naoRecebidos+' pendente/atrasado':'',jaRepassados?jaRepassados+' já repassado(s)':''].filter(Boolean).join(', ')+', não incluído(s)</span>':'')+'</div></div>'
@@ -23362,7 +23391,7 @@ window.cpRenderFixas=cpRenderFixas;
       +contaLocadorHtml
       +'</div>'
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712</div>';
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712</div>';
   };
   function relMensalMontarTexto(){
     var nome=document.getElementById('relMensalLocadorSelect').value;
@@ -23383,7 +23412,7 @@ window.cpRenderFixas=cpRenderFixas;
     var qtdAptos=linhas.filter(function(l){return !l.seg;}).length;
     var totalGeral=subtotalImoveis+avulsos.reduce(function(s,a){return s+num(a['Valor']);},0);
     var txt='*ALUGUÉIS RECEBIDOS A SEREM REPASSADOS*\n';
-    txt+='Escritório Adenilson Borges — OAB/SP 335.600\n';
+    txt+='Escritório Adenilson Borges — CRECI 79505-F\n';
     txt+='Referente a '+mesExtenso(mes)+'\n';
     txt+='═══════════════════\n\n';
     txt+='*Locador:* '+nome+'\n';
@@ -23429,7 +23458,7 @@ window.cpRenderFixas=cpRenderFixas;
     var senhaLoc=imoveis.map(function(im){return im.contrato.senhaLocador;}).filter(Boolean)[0];
     if(senhaLoc)txt+='*CÓDIGO DE VERIFICAÇÃO* (confirma que este informe é mesmo do escritório): '+senhaLoc+'\n';
     txt+=window.AVISO_GOLPE_TEXTO;
-    txt+='Dr. Adenilson Borges da Silva — OAB/SP 335.600\n(11) 99931-3712';
+    txt+='Dr. Adenilson Borges da Silva — CRECI 79505-F\n(11) 99931-3712';
     return txt;
   }
   window.relMensalCopiarTexto=function(){
@@ -23505,7 +23534,7 @@ window.cpRenderFixas=cpRenderFixas;
     }
 
     return '<div class="parc-card rel-imovel-bloco" style="margin-bottom:18px;page-break-after:always;break-after:page">'
-      +'<div class="parc-header"><div><div class="parc-header-title">Informe de Repasse</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div></div>'
+      +'<div class="parc-header"><div><div class="parc-header-title">Informe de Repasse</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div></div>'
       +'<div class="parc-body">'
       +'<div class="parc-section"><div class="parc-section-label">Imóvel</div><div class="parc-processo-nome">'+E(c.end||'')+'</div><div class="parc-processo-num">Contrato nº '+E(c.contrato)+' — Ref. '+E(w.mes)+'</div></div>'
       +'<div class="parc-section"><div class="parc-section-label">'+ownerLabel+'</div><div class="parc-box">'+E(ownerNome)+'</div></div>'
@@ -23515,7 +23544,7 @@ window.cpRenderFixas=cpRenderFixas;
       +observacaoSection
       +'<div class="parc-section" style="margin-bottom:0"><div class="parc-section-label">'+(im.viaCoprop?'Dados bancários do proprietário (repasse)':'Dados bancários do locador (repasse)')+'</div><div class="parc-box">'+contaHtml+'</div></div>'
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712</div>'
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712</div>'
       +'</div>';
   }
   window.informesLoteAbrir=function(){
@@ -23877,7 +23906,7 @@ window.cpRenderFixas=cpRenderFixas;
       .join('\n');
     document.getElementById('avisoCard').innerHTML=
       '<div class="parc-header">'
-      +'<div><div class="parc-header-title">'+E(def.label)+'</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div>'
+      +'<div><div class="parc-header-title">'+E(def.label)+'</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div>'
       +'</div>'
       +'<div class="parc-body">'
       +'<div class="parc-section"><div class="parc-section-label">Imóvel</div><div class="parc-processo-nome">'+E(c.end||'—')+'</div><div class="parc-processo-num">Contrato nº '+E(c.contrato||'—')+'</div></div>'
@@ -23885,7 +23914,7 @@ window.cpRenderFixas=cpRenderFixas;
       +contatoEnvioSection
       +'<div class="parc-section"><div class="parc-section-label">Mensagem <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">— clique no texto abaixo para editar antes de enviar</span></div><div class="parc-box" id="avisoMensagemBox" contenteditable="true" spellcheck="false" style="outline:none;cursor:text;min-height:90px" onfocus="this.className+=\' aviso-editando\'" onblur="this.className=this.className.replace(\' aviso-editando\',\'\')" oninput="avisoImgCacheInvalidar_()">'+corpoHtml+'</div></div>'
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — '+new Date().toLocaleDateString('pt-BR')+'</div>';
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712 — '+new Date().toLocaleDateString('pt-BR')+'</div>';
     // Pré-aquece a imagem do card assim que ele é montado (mesmo padrão do Informe de Repasse —
     // ver _reciboLocImgCache_/preAquecer em abrirReciboLoc), pra já estar pronta quando o
     // usuário clicar em "📸 Foto": sem isso, o html2canvas só começava a rodar NO clique, e
@@ -23912,10 +23941,10 @@ window.cpRenderFixas=cpRenderFixas;
     // de enviar), em vez de gerar de novo do zero — assim as edições não se perdem.
     var corpo=box.innerText.trim();
     var txt='*'+def.label.toUpperCase()+'*\n';
-    txt+='Escritório Adenilson Borges — OAB/SP 335.600\n\n';
+    txt+='Escritório Adenilson Borges — CRECI 79505-F\n\n';
     txt+=corpo;
     txt+=window.AVISO_GOLPE_TEXTO;
-    txt+='\n\nDr. Adenilson Borges da Silva — OAB/SP 335.600\n(11) 99931-3712';
+    txt+='\n\nDr. Adenilson Borges da Silva — CRECI 79505-F\n(11) 99931-3712';
     return txt;
   }
   // Registra o assunto deste aviso como PENDÊNCIA (aguardando terceiro) no módulo Tarefas/Follow-up,
@@ -24144,7 +24173,7 @@ window.cpRenderFixas=cpRenderFixas;
 
     document.getElementById('reciboLocCard').innerHTML=
       '<div class="parc-header">'
-      +'<div><div class="parc-header-title">'+titulo+'</div><div class="parc-header-sub">Escritório Adenilson Borges — OAB/SP 335.600</div></div>'
+      +'<div><div class="parc-header-title">'+titulo+'</div><div class="parc-header-sub">Escritório Adenilson Borges — CRECI 79505-F</div></div>'
       +badgeHtml
       +'</div>'
       +'<div class="parc-body">'
@@ -24163,7 +24192,7 @@ window.cpRenderFixas=cpRenderFixas;
       +'<div class="parc-section" id="reciboLocContaSecao"><div class="parc-section-label">'+contaTitulo+'</div><div class="parc-box">'+contaHtml+'</div></div>'
       +(disclaimer?'<div class="parc-section" style="margin-bottom:0"><div style="font-size:11px;color:#a8c4e8">'+disclaimer+'</div></div>':'')
       +'</div>'
-      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712</div>';
+      +'<div class="parc-footer">Dr. Adenilson Borges da Silva — CRECI 79505-F — (11) 99931-3712</div>';
 
     document.getElementById('modalReciboLoc').classList.add('open');
     _reciboLocImgCache_.preAquecer(contrato+'|'+tipo);
@@ -24219,7 +24248,7 @@ window.cpRenderFixas=cpRenderFixas;
       var condoTotalInquilino2=itensCondoInquilino2.reduce(function(s,it){return s+(it[1]||0);},0);
       var totalPago=w.aluguel+(w.multa||0)+(w.juros||0)+condoTotalInquilino2+(w.iptu||0)-(w.desconto||0)-totalIRCoprop2;
       txt+='*DEMONSTRATIVO / RECIBO DE ALUGUEL*\n';
-      txt+='Escritório Adenilson Borges — OAB/SP 335.600\n\n';
+      txt+='Escritório Adenilson Borges — CRECI 79505-F\n\n';
       txt+='*IMÓVEL:* '+(c.end||'')+'\n';
       txt+='Contrato nº '+contrato+' — Ref. '+w.mes+'\n\n';
       txt+='*LOCATÁRIO:* '+(c.locatario||'')+' — CPF/CNPJ '+(c.cpfLocatario||'—')+'\n';
@@ -24248,7 +24277,7 @@ window.cpRenderFixas=cpRenderFixas;
     } else {
       var rep=effRep(w);
       txt+='*INFORME DE REPASSE*\n';
-      txt+='Escritório Adenilson Borges — OAB/SP 335.600\n\n';
+      txt+='Escritório Adenilson Borges — CRECI 79505-F\n\n';
       txt+='*IMÓVEL:* '+(c.end||'')+'\n';
       txt+='Contrato nº '+contrato+' — Ref. '+w.mes+'\n\n';
       txt+='*LOCADOR:* '+(c.locador||'')+' — CPF/CNPJ '+(c.cpfLocador||'—')+'\n';
@@ -25190,7 +25219,7 @@ window.cpRenderFixas=cpRenderFixas;
     var t1=venc?('A vencer nos próximos '+d.dias+' dias'):('Aniversário nos próximos '+d.dias+' dias');
     var t2=venc?'Já vencidos (prazo indeterminado)':'Reajuste em atraso';
     var html='<h1>'+(venc?'Contratos de locação a vencer — renovação':'Aniversário de contratos de locação — reajuste')+'</h1>'
-      +'<p class="rc-sub">Emitido em '+new Date().toLocaleDateString('pt-BR')+' · horizonte: '+d.dias+' dias · Escritório Adenilson Borges — OAB/SP 335.600</p>'
+      +'<p class="rc-sub">Emitido em '+new Date().toLocaleDateString('pt-BR')+' · horizonte: '+d.dias+' dias · Escritório Adenilson Borges — CRECI 79505-F</p>'
       +relContSecao_(t1,d.proximos,venc,true)+relContSecao_(t2,d.atrasados,venc,true);
     var doc=document.getElementById('relContPrintDoc');
     if(!doc){doc=document.createElement('div');doc.id='relContPrintDoc';document.body.appendChild(doc);}
@@ -25262,11 +25291,68 @@ window.cpRenderFixas=cpRenderFixas;
   window.lcHistRender=lcHistRender;
   window.lcHistSerializa_=lcHistSerializa_;
 
+  // ---------- RELATÓRIO: EVOLUÇÃO DO VALOR DO ALUGUEL ----------
+  function evolDados_(cod){
+    var c=contratosById[cod];if(!c)return null;
+    var hist=lcHistParse_(c.histAluguel).slice().sort(function(x,y){var a=locParseDataBR_(x.d),b=locParseDataBR_(y.d);return (a?a.getTime():0)-(b?b.getTime():0);});
+    var ini=(c.aluguelInicial===''||c.aluguelInicial==null)?0:num(c.aluguelInicial);
+    var linhas=[],prev=ini;
+    if(ini)linhas.push({et:'Valor inicial',d:c.vigInicio||'',p:'',ant:'',v:ini});
+    hist.forEach(function(x,i){
+      var v=x.v===''||x.v==null?0:num(x.v);
+      var p=(x.p===''||x.p==null)?(prev&&v?Math.round((v/prev-1)*10000)/100:''):num(x.p);
+      linhas.push({et:(i+1)+'º reajuste'+(x.o==='negociado'?' (negociado)':''),d:x.d||'',p:p,ant:prev||'',v:v});
+      if(v)prev=v;
+    });
+    return {c:c,linhas:linhas,ini:ini,atual:num(c.aluguel)};
+  }
+  function evolHtml_(cod){
+    var d=evolDados_(cod);if(!d)return '';
+    var c=d.c;
+    var pc=function(p){return p===''||p==null?'—':String(p).replace('.',',')+'%';};
+    var h='<h1>Evolução do valor do aluguel</h1>'
+      +'<p class="ev-sub">Contrato nº '+E(c.contrato)+' · Locador: '+E(c.locador||'-')+' · Locatário: '+E(c.locatario||'-')+'<br>Imóvel: '+E(c.end||'-')+(c.vigInicio?'<br>Início da vigência: '+E(c.vigInicio):'')+(c.indiceReajuste?' · Índice de reajuste: '+E(c.indiceReajuste):'')+'</p>';
+    if(!d.linhas.length){return h+'<p>Não há valor inicial nem reajustes registrados para este contrato. Preencha o histórico no cadastro do contrato.</p><p>Aluguel atual: <b>'+BRL(d.atual)+'</b></p>';}
+    h+='<table class="ev-tab"><thead><tr><th>Etapa</th><th>Data</th><th>Percentual</th><th>Valor anterior</th><th>Novo valor</th><th>Variação acumulada</th></tr></thead><tbody>';
+    d.linhas.forEach(function(l){
+      var acum=(d.ini&&l.v&&l.et!=='Valor inicial')?(Math.round((l.v/d.ini-1)*10000)/100):'';
+      h+='<tr><td>'+E(l.et)+'</td><td>'+E(l.d||'—')+'</td><td style="text-align:right">'+pc(l.p)+'</td><td style="text-align:right">'+(l.ant?BRL(l.ant):'—')+'</td><td style="text-align:right"><b>'+(l.v?BRL(l.v):'—')+'</b></td><td style="text-align:right">'+pc(acum)+'</td></tr>';
+    });
+    h+='</tbody></table>';
+    var tot=d.ini&&d.atual?Math.round((d.atual/d.ini-1)*10000)/100:'';
+    h+='<p style="margin-top:12pt">Aluguel atual: <b>'+BRL(d.atual)+'</b>'+(tot!==''?' · variação desde o valor inicial: <b>'+pc(tot)+'</b>':'')+'.</p>';
+    var ult=d.linhas[d.linhas.length-1];
+    if(ult&&ult.v&&d.atual&&Math.abs(ult.v-d.atual)>0.009)h+='<p class="ev-nota">Observação: o último valor registrado no histórico ('+BRL(ult.v)+') difere do aluguel atual do cadastro; confira se há reajuste ainda não registrado.</p>';
+    h+='<p class="ev-nota">Emitido em '+new Date().toLocaleDateString('pt-BR')+' — Adenilson Borges da Silva, CRECI 79505-F.</p>';
+    return h;
+  }
+  window.evolAbrir=function(){
+    var sel=document.getElementById('evol-contrato');
+    var lista=DATA.contratos.slice().sort(function(a,b){return String(a.locador||'').localeCompare(String(b.locador||''),'pt-BR',{sensitivity:'base'});});
+    sel.innerHTML='<option value="">— selecione o contrato —</option>'+lista.map(function(c){return '<option value="'+E(c.contrato)+'">'+E(c.contrato)+' — '+E(c.locador||'')+' / '+E(c.locatario||'')+'</option>';}).join('');
+    document.getElementById('evol-doc').innerHTML='<p style="color:#888;text-align:center;margin:30px 0">Selecione o contrato.</p>';
+    document.getElementById('modalEvolAluguel').classList.add('open');
+  };
+  window.evolRender=function(){
+    var cod=document.getElementById('evol-contrato').value;
+    document.getElementById('evol-doc').innerHTML=cod?evolHtml_(cod):'';
+  };
+  window.evolImprimir=function(){
+    var src=document.getElementById('evol-doc');
+    if(!src||!src.querySelector('h1')){alert('Selecione o contrato.');return;}
+    var doc=document.getElementById('evolAlugPrintDoc');
+    if(!doc){doc=document.createElement('div');doc.id='evolAlugPrintDoc';document.body.appendChild(doc);}
+    doc.innerHTML=src.innerHTML;
+    var tit=document.title;document.title='Evolucao do aluguel - '+document.getElementById('evol-contrato').value;
+    imprimirComClasse_('printing-evol-aluguel',200);
+    setTimeout(function(){document.title=tit;},4000);
+  };
+
   // ---------- CONTRATO DE ADMINISTRAÇÃO DE LOCAÇÃO ----------
   // Gera o contrato (mandato oneroso) entre o locador e o Dr. Adenilson, com assinatura eletrônica
   // sem testemunhas e cláusula de transferência da administração a pessoa jurídica do contratado.
   // Só lê o cadastro; não grava nada na planilha (o status é anotado no formulário do contrato).
-  var CADM_CONTRATADO='ADENILSON BORGES DA SILVA, brasileiro, advogado, inscrito na OAB/SP sob o nº 335.600 e no CPF sob o nº 051.303.588-56, com escritório na Av. Conselheiro Carrão, nº 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP, CEP 03402-002, e-mail adeborges@gmail.com';
+  var CADM_CONTRATADO='ADENILSON BORGES DA SILVA, brasileiro, corretor de imóveis, inscrito no CRECI sob o nº 79505-F e no CPF sob o nº 051.303.588-56, com escritório na Av. Conselheiro Carrão, nº 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP, CEP 03402-002, e-mail adeborges@gmail.com';
   var CADM_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
   function cadmExt_(n){
     var u=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
@@ -25344,7 +25430,7 @@ window.cpRenderFixas=cpRenderFixas;
     T('CLÁUSULA 1ª — DO OBJETO');
     P('1.1. O CONTRATADO administrará, em nome e por conta '+(plural?'dos CONTRATANTES':'do CONTRATANTE')+', a locação do imóvel '+E(v('cadm-imovel'))+' ("Imóvel"), objeto do contrato de locação nº '+E(cod)+', celebrado com '+E(((contratosById[cod]||{}).locatario)||'[locatário]')+' ("Locatário"), com aluguel mensal atual de '+E(v('cadm-aluguel')||'R$ [valor]')+'.');
     P('1.2. Incluem-se na administração, com os poderes necessários: (a) emitir e enviar os avisos, recibos e cobranças de aluguel e encargos; (b) receber aluguéis, encargos, multas e demais valores devidos pelo Locatário e dar quitação; (c) notificar o Locatário e promover a cobrança amigável do que for devido; (d) aplicar e comunicar os reajustes previstos no contrato de locação; (e) acompanhar o pagamento de condomínio e IPTU e conferir a regularidade das despesas do Imóvel; (f) receber o Imóvel e conduzir vistorias de entrada e de saída; (g) contratar, dentro do limite da Cláusula 5ª, reparos urgentes; (h) negociar e propor a renovação, o reajuste ou a rescisão da locação, submetendo ao CONTRATANTE as condições relevantes; e (i) manter o CONTRATANTE informado sobre o andamento da locação.');
-    P('1.3. A propositura e o acompanhamento de ações judiciais (despejo, cobrança, execução e similares) <b>não</b> integram a taxa de administração, dependem de contrato de honorários próprio e de procuração específica, e serão ajustados à parte.');
+    P('1.3. A propositura e o acompanhamento de ações judiciais (despejo, cobrança, execução e similares) <b>não</b> integram a taxa de administração, dependem de contratação própria e de procuração específica, e serão ajustados à parte.');
     T('CLÁUSULA 2ª — DO PRAZO');
     P('2.1. Este contrato vigora por prazo indeterminado, a contar da data da assinatura, enquanto durar a locação do Imóvel, inclusive eventuais prorrogações e renovações.');
     P('2.2. Qualquer das partes poderá rescindi-lo, sem ônus, mediante aviso prévio escrito (inclusive eletrônico) de '+cadmNumExt_(aviso,' dias').replace(/\)$/,')')+', permanecendo devidos a remuneração e o reembolso de despesas até o término do aviso e as taxas relativas a valores já cobrados ou recebidos do Locatário.');
@@ -25353,7 +25439,7 @@ window.cpRenderFixas=cpRenderFixas;
     P('3.1. Pela administração, o CONTRATADO fará jus à taxa de administração de '+(taxa?cadmNumExt_(taxa,'%'):'[percentual]%')+' ao mês, '+(incide?'calculada sobre o valor do aluguel e dos demais encargos da locação efetivamente recebidos do Locatário (inclusive multas e juros moratórios)':'calculada sobre o valor do aluguel efetivamente recebido do Locatário, acrescido das multas e dos juros moratórios pagos')+', devida somente sobre valores efetivamente recebidos.');
     P('3.2. A taxa será retida pelo CONTRATADO no momento do repasse, que será acompanhado de demonstrativo (recibo) detalhando valores recebidos, descontos e despesas.');
     if(comOn){
-      P('3.3. Na hipótese de o CONTRATADO conduzir a captação de novo locatário para o Imóvel, será devida comissão de intermediação de '+(comPct?cadmNumExt_(comPct,'%'):'[percentual]%')+' do primeiro aluguel, a ser ajustada por escrito a cada operação e prestada, quando legalmente exigido, por profissional ou empresa regularmente inscritos no CRECI.');
+      P('3.3. Na hipótese de o CONTRATADO conduzir a captação de novo locatário para o Imóvel, será devida comissão de intermediação de '+(comPct?cadmNumExt_(comPct,'%'):'[percentual]%')+' do primeiro aluguel, a ser ajustada por escrito a cada operação, atuando o CONTRATADO nessa atividade na qualidade de corretor de imóveis inscrito no CRECI sob o nº 79505-F.');
     }
     P('3.'+(comOn?'4':'3')+'. As despesas de cobrança extrajudicial (cartório, postagem, notificações) serão reembolsadas pelo CONTRATANTE ou, se pagas pelo Locatário, a este imputadas.');
     T('CLÁUSULA 4ª — DO REPASSE E DA PRESTAÇÃO DE CONTAS');
@@ -25385,7 +25471,7 @@ window.cpRenderFixas=cpRenderFixas;
     h+='<p style="text-align:right;margin-top:14pt">'+E(v('cadm-data'))+'.</p>';
     h+='<div class="ca-ass">';
     loc.forEach(function(l){var nome=l.split(',')[0];h+='<div class="ca-ass-b"><div class="ca-linha"></div><b>'+E(nome)+'</b><br>'+CT+'</div>';});
-    h+='<div class="ca-ass-b"><div class="ca-linha"></div><b>ADENILSON BORGES DA SILVA</b><br>CONTRATADO — OAB/SP 335.600</div>';
+    h+='<div class="ca-ass-b"><div class="ca-linha"></div><b>ADENILSON BORGES DA SILVA</b><br>CONTRATADO — CRECI 79505-F</div>';
     h+='</div>';
     h+='<p class="ca-nota">Documento assinado eletronicamente, sem testemunhas (art. 784, § 4º, do CPC). A validade das assinaturas é conferida pelo registro, pela trilha de auditoria e pelo certificado de conclusão emitidos pela plataforma de assinatura.</p>';
     document.getElementById('cadm-doc').innerHTML=h;
