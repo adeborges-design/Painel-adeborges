@@ -18938,6 +18938,25 @@ window.cpRenderFixas=cpRenderFixas;
   </div>
 </div>
 
+<div class="modal-repasse-overlay" id="modalDemRepasse">
+  <div class="repasse-wrap" style="width:min(900px,96vw);max-width:900px">
+    <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
+      <div class="parceiro-toolbar-title" style="color:var(--accent)">📄 Demonstrativo de repasse ao locador</div>
+      <button class="btn-form-cancel" onclick="document.getElementById('modalDemRepasse').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:16px 20px;max-height:84vh;overflow-y:auto">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn-recibo-print" onclick="demImprimir()">🖨 Imprimir / Salvar em PDF</button>
+        <button class="btn-recibo-print" onclick="demEnviarWpp()">💬 WhatsApp</button>
+        <button class="btn-recibo-print" onclick="demEnviarEmail()">✉️ E-mail</button>
+        <button class="btn-recibo-print" onclick="demCopiarTexto()">📋 Copiar texto</button>
+      </div>
+      <div class="loc-note" style="margin-bottom:12px">Dica: envie a mensagem (WhatsApp/e-mail) com o resumo e anexe o PDF gerado em "Imprimir / Salvar em PDF".</div>
+      <div id="dem-doc"></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-repasse-overlay" id="modalDepRepasse">
   <div class="repasse-wrap" style="width:min(720px,96vw);max-width:720px">
     <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
@@ -19728,6 +19747,78 @@ window.cpRenderFixas=cpRenderFixas;
     background: #ffffff;
   }
 
+  .dm-brandbox { display:flex; align-items:center; gap:12px; }
+  .dm-logo { width:50px; height:auto; border-radius:6px; display:block; }
+  .dm-logo-s { width:44px; }
+  .dm-sign { display:flex; flex-wrap:wrap; gap:12px 14px; align-items:center; border:1.5px solid #14213d; border-radius:10px; padding:12px 14px; margin-top:16px; background:linear-gradient(135deg,#fafbfd,#f1f4fa); break-inside:avoid; }
+  .dm-sign-m { flex:1; min-width:180px; }
+  .dm-sign-t { font-size:9pt; font-weight:700; color:#1b8a5a; letter-spacing:.3px; }
+  .dm-sign-n { font-size:13pt; font-weight:700; color:#14213d; margin-top:2px; }
+  .dm-sign-h { flex:1 1 100%; border-top:1px solid #d5dbe8; padding-top:9px; }
+  .dm-hash { font-family:Consolas,'Courier New',monospace; font-size:10pt; font-weight:700; color:#14213d; margin:2px 0 3px; }
+  #demPrintDoc { display:none; }
+  .dm-doc { font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif; color:#14213d; background:#fff; font-size:10.5pt; line-height:1.35; padding:4px; text-align:left; }
+  .dm-doc * { box-sizing:border-box; }
+  .dm-top { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-bottom:10px; border-bottom:2px solid #14213d; margin-bottom:14px; }
+  .dm-brand { font-size:15pt; font-weight:700; letter-spacing:.2px; color:#14213d; }
+  .dm-brand-sub { font-size:9pt; color:#6b7385; }
+  .dm-top-r { text-align:right; }
+  .dm-kicker { font-size:9pt; text-transform:uppercase; letter-spacing:1.5px; color:#A8875A; font-weight:700; }
+  .dm-ref { font-size:8.5pt; color:#6b7385; }
+  .dm-hero { display:flex; align-items:center; gap:16px; background:linear-gradient(135deg,#14213d 0%,#23375f 100%); color:#fff; border-radius:12px; padding:18px 20px; margin-bottom:16px; break-inside:avoid; }
+  .dm-check { width:46px; height:46px; border-radius:50%; background:#1f9d68; color:#fff; font-size:24pt; font-weight:700; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .dm-hero-m { flex:1; }
+  .dm-hero-t { font-size:9pt; letter-spacing:1.5px; text-transform:uppercase; color:#e6cf9f; font-weight:600; }
+  .dm-hero-v { font-size:26pt; font-weight:700; line-height:1.1; margin:2px 0; font-variant-numeric:tabular-nums; }
+  .dm-hero-s { font-size:10pt; color:#d9e2f3; }
+  .dm-hero-r { display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+  .dm-chip { font-size:8.5pt; border:1px solid rgba(255,255,255,.35); border-radius:20px; padding:3px 10px; color:#e8eefb; white-space:nowrap; }
+  .dm-sec { font-size:9pt; text-transform:uppercase; letter-spacing:1.4px; color:#A8875A; font-weight:700; margin:18px 0 8px; padding-bottom:4px; border-bottom:1px solid #e3e7ef; break-after:avoid; }
+  .dm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+  .dm-card { border:1px solid #dfe4ee; border-radius:10px; padding:11px 13px; background:#fafbfd; break-inside:avoid; margin-bottom:10px; }
+  .dm-grid .dm-card { margin-bottom:0; }
+  .dm-lbl { font-size:8.5pt; text-transform:uppercase; letter-spacing:.8px; color:#6b7385; font-weight:600; }
+  .dm-val { font-size:12pt; font-weight:700; color:#14213d; margin-top:2px; }
+  .dm-sub { font-size:9pt; color:#6b7385; }
+  .dm-sum { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#f3f6fb; border-radius:10px; padding:12px 14px; break-inside:avoid; }
+  .dm-sum > div:not(.dm-op) { flex:1; min-width:140px; }
+  .dm-op { font-size:18pt; color:#9aa3b5; font-weight:300; }
+  .dm-big { font-size:15pt; font-weight:700; font-variant-numeric:tabular-nums; }
+  .dm-gold { color:#A8875A; } .dm-green { color:#1b8a5a; }
+  .dm-bar { display:flex; height:22px; border-radius:11px; overflow:hidden; margin-top:10px; background:#e3e7ef; break-inside:avoid; }
+  .dm-bar-g { background:#1f9d68; color:#fff; font-size:8.5pt; font-weight:600; display:flex; align-items:center; padding-left:10px; white-space:nowrap; }
+  .dm-bar-o { background:#c9a86a; }
+  .dm-bar-leg { display:flex; gap:16px; font-size:8.5pt; color:#6b7385; margin-top:5px; }
+  .dm-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; }
+  .dm-dg { background:#1f9d68; } .dm-do { background:#c9a86a; } .dm-dn { background:#14213d; }
+  .dm-im-h { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:8px; }
+  .dm-im-t { font-size:11pt; font-weight:700; }
+  .dm-im-v { font-size:14pt; font-weight:700; color:#1b8a5a; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .dm-tab { width:100%; border-collapse:collapse; font-size:10pt; }
+  .dm-tab td { padding:5px 4px; border-bottom:1px solid #e8ebf2; vertical-align:top; color:#14213d; }
+  .dm-t-sg { width:18px; color:#9aa3b5; text-align:center; }
+  .dm-t-v { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:600; }
+  .dm-neg { color:#b4452f; } .dm-ok { color:#1b8a5a; }
+  .dm-dica { font-size:8.5pt; color:#8a93a6; font-weight:400; }
+  .dm-tot td { font-weight:700; border-top:2px solid #14213d; border-bottom:none; padding-top:7px; }
+  .dm-tl { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:9pt; color:#44506a; }
+  .dm-tl-i { display:flex; flex-direction:column; gap:1px; }
+  .dm-tl-i b { font-size:10pt; color:#14213d; }
+  .dm-tl-l { flex:1; height:2px; background:linear-gradient(90deg,#1f9d68,#14213d); border-radius:2px; min-width:30px; }
+  .dm-note { font-size:9.5pt; margin-top:8px; padding:8px 10px; border-radius:8px; background:#fdf1ec; color:#8a3a26; }
+  .dm-note-ok { background:#eaf6f0; color:#17694a; }
+  .dm-gloss { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 16px; font-size:9.5pt; color:#44506a; }
+  .dm-gloss b { display:block; color:#14213d; }
+  .dm-gloss > div { break-inside:avoid; }
+  .dm-conf { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px; font-size:9.5pt; break-inside:avoid; }
+  .dm-conf > div { border:1px solid #dfe4ee; border-radius:10px; padding:11px 13px; background:#fafbfd; }
+  .dm-code { font-family:Consolas,monospace; font-size:12pt; font-weight:700; letter-spacing:2px; color:#14213d; }
+  .dm-foot { margin-top:16px; padding-top:8px; border-top:1px solid #e3e7ef; font-size:8pt; color:#8a93a6; text-align:center; }
+  #dem-doc { background:#fff; border-radius:8px; padding:18px 20px; }
+  @media (max-width:640px){ .dm-conf{grid-template-columns:1fr} .dm-hero{flex-wrap:wrap} .dm-hero-r{align-items:flex-start} }
+  body.printing-dem-repasse > *:not(#demPrintDoc) { display:none !important; }
+  body.printing-dem-repasse #demPrintDoc { display:block !important; position:static !important; background:#fff !important; color:#000 !important; page:locprint; }
+  body.printing-dem-repasse html, body.printing-dem-repasse body { background:#fff !important; margin:0 !important; }
   #evolAlugPrintDoc { display:none; }
   #evol-doc h1, #evolAlugPrintDoc h1 { font-size:14pt; margin:0 0 6pt; color:#1a2a4a; }
   #evol-doc .ev-sub, #evolAlugPrintDoc .ev-sub { font-size:10.5pt; margin:0 0 14pt; }
@@ -24587,8 +24678,8 @@ window.cpRenderFixas=cpRenderFixas;
       var dg=locDepositosDoGrupo_(o.itens);
       var dh=dg.deps.map(function(d){
         var dif=Math.round((d.valor-d.soma)*100)/100;
-        return '<div style="font-size:12px">💳 <b>'+BRL(d.valor)+'</b>'+(d.data?' em '+E(d.data):'')+' — '+(d.itens.length>1?'conjunto de '+d.itens.length+' imóveis ('+d.itens.map(function(x){return E(x.l.contrato);}).join(', ')+')':'individual ('+E(d.itens[0].l.contrato)+')')+(Math.abs(dif)>0.009?' <span style="color:var(--red)" title="Valor depositado diferente da soma dos repasses">⚠ diferença '+BRL(dif)+'</span>':'')+'</div>';
-      }).join('')+dg.semReg.map(function(x){return '<div style="font-size:12px;color:var(--muted)">'+E(x.l.contrato)+': repassado, sem depósito registrado</div>';}).join('');
+        return '<div style="font-size:12px">💳 <b>'+BRL(d.valor)+'</b>'+(d.data?' em '+E(d.data):'')+' — '+(d.itens.length>1?'conjunto de '+d.itens.length+' imóveis ('+d.itens.map(function(x){return E(x.l.contrato);}).join(', ')+')':'individual ('+E(d.itens[0].l.contrato)+')')+(Math.abs(dif)>0.009?' <span style="color:var(--red)" title="Valor depositado diferente da soma dos repasses">⚠ diferença '+BRL(dif)+'</span>':'')+' <button class="loc-btn-edit" data-nome="'+E(n)+'" data-dep="'+E(d.id)+'" onclick="locDemAbrir(this.getAttribute(\'data-nome\'),this.getAttribute(\'data-dep\'))" title="Gerar o demonstrativo deste depósito para enviar ao locador">📄 Demonstrativo</button></div>';
+      }).join('')+dg.semReg.map(function(x){return '<div style="font-size:12px;color:var(--muted)">'+E(x.l.contrato)+': repassado, sem depósito registrado</div>';}).join('')+(dg.semReg.length?'<button class="loc-btn-edit" data-nome="'+E(n)+'" data-dep="" onclick="locDemAbrir(this.getAttribute(\'data-nome\'),\'\')" title="Demonstrativo dos repasses sem depósito registrado">📄 Demonstrativo</button>':'');
       var aprox=o.aTransf>0?('<span style="font-size:15px;font-weight:700;color:var(--accent)">'+BRL(o.aTransf)+'</span>'):'<span style="color:var(--muted)">—</span>';
       var bt=o.aTransf>0?'<button class="loc-btn primary" style="white-space:nowrap" data-nome="'+E(n)+'" onclick="locDepAbrir(this.getAttribute(\'data-nome\'))">💳 Registrar depósito</button>':(o.nAguard?'<span style="color:var(--muted);font-size:12px">aguarda recebimento</span>':'<span style="color:var(--green)">✓</span>');
       h+='<tr><td><b>'+E(n)+'</b>'+(o.itens.length>1?'<div class="loc-num" style="font-size:11px">'+o.itens.length+' imóveis · total do mês '+BRL(o.total)+'</div>':'')+'</td><td>'+linhas+'</td><td style="text-align:right">'+aprox+'</td><td>'+(dh||'<span style="color:var(--muted);font-size:12px">—</span>')+'</td><td>'+bt+'</td></tr>';
@@ -24665,6 +24756,200 @@ window.cpRenderFixas=cpRenderFixas;
     logAuditoria_('Depósito de repasse',contratos.join(', '),'Locador '+locDepNome+' — depositado '+BRL(dep)+' em '+dataBR+(contratos.length>1?' (conjunto de '+contratos.length+' imóveis)':' (individual)')+(Math.abs(dif)>=0.01?' — diferença '+BRL(dif):''));
     document.getElementById('modalDepRepasse').classList.remove('open');
     locRender();
+    locDemAbrir(locDepNome,id);
+  };
+
+  // ---------- DEMONSTRATIVO DE REPASSE AO LOCADOR (documento do depósito realizado) ----------
+  // Documento profissional (A4/PDF) enviado ao locador depois do depósito: valor depositado, data,
+  // conta de destino, cálculo passo a passo de cada imóvel, conciliação com o depósito e glossário.
+  var _demCtx=null;
+  // SHA-256 síncrono (usado só no selo de autenticidade do demonstrativo; crypto.subtle é assíncrono).
+  function demSha256_(msg){
+    var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var bytes=unescape(encodeURIComponent(msg)).split('').map(function(c){return c.charCodeAt(0);});
+    var l=bytes.length;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+    var hi=Math.floor(l*8/0x100000000),lo=(l*8)>>>0;
+    [hi,lo].forEach(function(w){bytes.push((w>>>24)&255,(w>>>16)&255,(w>>>8)&255,w&255);});
+    function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+    for(var o=0;o<bytes.length;o+=64){
+      var w=[];for(var i=0;i<16;i++)w[i]=(bytes[o+4*i]<<24)|(bytes[o+4*i+1]<<16)|(bytes[o+4*i+2]<<8)|bytes[o+4*i+3];
+      for(i=16;i<64;i++){var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3),s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(i=0;i<64;i++){
+        var S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0;
+        var S0=rotr(a,2)^rotr(a,13)^rotr(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;
+        h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+    }
+    return H.map(function(x){return ('00000000'+(x>>>0).toString(16)).slice(-8);}).join('');
+  }
+  var DEM_LOGO_B64_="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";
+
+  function demDataExtenso_(br){
+    var d=locParseDataBR_(br);if(!d)return br||'—';
+    return d.getDate()+' de '+MESES_EXTENSO[d.getMonth()].toLowerCase()+' de '+d.getFullYear();
+  }
+  function demDias_(de,ate){
+    var a=locParseDataBR_(de),b=locParseDataBR_(ate);if(!a||!b)return null;
+    return Math.round((b.getTime()-a.getTime())/86400000);
+  }
+  function demLinhasImovel_(w,c){
+    var linhas=[],soma=0;
+    function add(rot,v,sinal,dica){v=Math.round((v||0)*100)/100;if(!v)return;linhas.push({rot:rot,v:v,s:sinal,dica:dica||''});soma+=(sinal==='-'?-v:v);}
+    add('Aluguel recebido do locatário',w.aluguel,'+','Valor do aluguel do mês, conforme o contrato.');
+    var dif=diferencaRecebidoOf(w);
+    if(dif)add(dif>0?'Ajuste: locatário pagou a menor':'Ajuste: locatário pagou a maior',Math.abs(dif),dif>0?'-':'+','Diferença entre o valor cobrado e o efetivamente recebido, já considerada neste repasse.');
+    add('Multa por atraso',w.multa,'+','Cobrada do locatário por pagamento após o vencimento.');
+    add('Juros de mora',w.juros,'+','Juros pelo período de atraso, pagos pelo locatário.');
+    reciboLocItensCondo(w,true).filter(function(it){return it[1];}).forEach(function(it){add(it[0],it[1],it[1]<0?'-':'+','Despesa do imóvel repassada conforme o contrato.');if(it[1]<0)linhas[linhas.length-1].v=Math.abs(linhas[linhas.length-1].v);});
+    add(iptuLabel_(w),w.iptu,'+','IPTU do mês, quando cobrado do locatário e repassado.');
+    add('Desconto concedido',w.desconto,'-','Abatimento concedido no mês.');
+    var pct=num(c.taxaPct);
+    add('Taxa de administração'+(pct?' ('+String(pct).replace('.',',')+'%)':''),w.taxa,'-','Remuneração do escritório pela administração do imóvel, conforme o contrato de administração.');
+    var rep=Math.round(effRep(w)*100)/100;
+    var resto=Math.round((rep-soma)*100)/100;
+    if(Math.abs(resto)>=0.01)add('Outros ajustes do mês',Math.abs(resto),resto>0?'+':'-','Ajustes lançados neste mês (ex.: outras cobranças e créditos).');
+    return {linhas:linhas,rep:rep};
+  }
+  function demColetar_(nome,depId){
+    var lst=workingList().filter(function(l){
+      if(l.mes!==selMes||l.statusRep!=='Repassado')return false;
+      var c=contratosById[l.contrato]||{};
+      if(String(c.locador||'—').trim()!==nome)return false;
+      return depId?(l.depId===depId):!l.depId;
+    });
+    return lst;
+  }
+  function demHtml_(nome,depId){
+    var lst=demColetar_(nome,depId);
+    if(!lst.length)return '<p style="padding:30px;text-align:center;color:#667">Nenhum imóvel repassado encontrado para este depósito.</p>';
+    var imoveis=lst.map(function(l){var c=contratosById[l.contrato]||{};var d=demLinhasImovel_(l,c);return {l:l,c:c,d:d};});
+    var somaRep=Math.round(imoveis.reduce(function(s,x){return s+x.d.rep;},0)*100)/100;
+    var taxaTot=Math.round(imoveis.reduce(function(s,x){return s+(x.l.taxa||0);},0)*100)/100;
+    var bruto=Math.round((somaRep+taxaTot)*100)/100;
+    var depValor=lst[0].depValor!==''&&lst[0].depValor!=null?num(lst[0].depValor):somaRep;
+    var dif=Math.round((depValor-somaRep)*100)/100;
+    var dataDep=lst[0].dataRep||'';
+    var c0=imoveis[0].c;
+    var contas={};
+    imoveis.forEach(function(x){var k=[x.c.bancoLocador,x.c.agenciaLocador,x.c.contaLocador,x.c.pixLocador].join('|');contas[k]=contas[k]||{c:x.c,itens:[]};contas[k].itens.push(x);});
+    var chavesConta=Object.keys(contas);
+    var ref=depId||('R'+String(selMes||'').replace('/','')+'-'+nome.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase());
+    var pctLiq=bruto>0?Math.round(somaRep/bruto*1000)/10:100;
+    var pctTx=Math.round((100-pctLiq)*10)/10;
+    var mesRef=mesExtenso(selMes);
+    var h='<div class="dm-doc">';
+    // Cabeçalho
+    h+='<div class="dm-top"><div class="dm-brandbox"><img class="dm-logo" src="data:image/png;base64,'+DEM_LOGO_B64_+'" alt="AB"><div><div class="dm-brand">Adenilson Borges</div><div class="dm-brand-sub">Administração de Locações · CRECI 79505-F</div></div></div>'
+      +'<div class="dm-top-r"><div class="dm-kicker">Demonstrativo de repasse</div><div class="dm-ref">Nº '+E(ref)+'</div><div class="dm-ref">Emitido em '+E(locDataBRfromDate_(new Date()))+'</div></div></div>';
+    // Hero
+    h+='<div class="dm-hero"><div class="dm-hero-l"><div class="dm-check">✓</div></div><div class="dm-hero-m">'
+      +'<div class="dm-hero-t">Repasse efetuado</div>'
+      +'<div class="dm-hero-v">'+BRL(depValor)+'</div>'
+      +'<div class="dm-hero-s">depositado em <b>'+E(demDataExtenso_(dataDep))+'</b> para <b>'+E(nome)+'</b></div></div>'
+      +'<div class="dm-hero-r"><div class="dm-chip">Referência: '+E(mesRef)+'</div><div class="dm-chip">'+(imoveis.length>1?imoveis.length+' imóveis em um só depósito':'1 imóvel')+'</div></div></div>';
+    // Destino
+    h+='<div class="dm-sec">Onde o valor foi depositado</div><div class="dm-grid">';
+    chavesConta.forEach(function(k){
+      var o=contas[k],c=o.c;
+      var semConta=!c.bancoLocador&&!c.agenciaLocador&&!c.contaLocador&&!c.pixLocador;
+      h+='<div class="dm-card"><div class="dm-lbl">Conta de destino'+(chavesConta.length>1?' — '+o.itens.map(function(x){return E(x.l.contrato);}).join(', '):'')+'</div>'
+        +(semConta?'<div class="dm-val">Conforme dados bancários informados ao escritório</div>':
+          '<div class="dm-val">'+E(c.locador||nome)+'</div><div class="dm-sub">'+(c.bancoLocador?'Banco '+E(c.bancoLocador):'')+(c.agenciaLocador?' · Agência '+E(c.agenciaLocador):'')+(c.contaLocador?' · Conta '+E(c.contaLocador):'')+(c.pixLocador?'<br>Chave Pix: '+E(c.pixLocador):'')+'</div>')
+        +'</div>';
+    });
+    h+='<div class="dm-card"><div class="dm-lbl">Data do depósito</div><div class="dm-val">'+E(dataDep||'—')+'</div><div class="dm-sub">'+E(demDataExtenso_(dataDep))+'</div></div>'
+      +'<div class="dm-card"><div class="dm-lbl">Valor depositado</div><div class="dm-val">'+BRL(depValor)+'</div><div class="dm-sub">'+(imoveis.length>1?'Um único depósito referente a '+imoveis.length+' imóveis':'Depósito referente a 1 imóvel')+'</div></div></div>';
+    // Resumo
+    h+='<div class="dm-sec">Resumo do mês</div><div class="dm-sum">'
+      +'<div><div class="dm-lbl">Recebido dos locatários (repassável)</div><div class="dm-big">'+BRL(bruto)+'</div></div>'
+      +'<div class="dm-op">−</div><div><div class="dm-lbl">Taxa de administração</div><div class="dm-big dm-gold">'+BRL(taxaTot)+'</div></div>'
+      +'<div class="dm-op">=</div><div><div class="dm-lbl">Líquido repassado a você</div><div class="dm-big dm-green">'+BRL(somaRep)+'</div></div></div>'
+      +'<div class="dm-bar" title="Distribuição do valor recebido"><span class="dm-bar-g" style="width:'+pctLiq+'%">'+String(pctLiq).replace('.',',')+'% para você</span>'+(taxaTot>0?'<span class="dm-bar-o" style="width:'+Math.max(pctTx,0)+'%"></span>':'')+'</div>'
+      +(taxaTot>0?'<div class="dm-bar-leg"><span><i class="dm-dot dm-dg"></i> Repassado a você</span><span><i class="dm-dot dm-do"></i> Taxa de administração ('+String(pctTx).replace('.',',')+'%)</span></div>':'');
+    // Por imóvel
+    h+='<div class="dm-sec">Como chegamos a cada valor</div>';
+    imoveis.forEach(function(x){
+      var l=x.l,c=x.c;
+      var dd=demDias_(l.dataPag,l.dataRep);
+      h+='<div class="dm-card dm-im"><div class="dm-im-h"><div><div class="dm-im-t">'+E(c.end||'Imóvel')+'</div><div class="dm-sub">Contrato '+E(l.contrato)+' · Locatário: '+E(c.locatario||'—')+' · Referência '+E(mesExtenso(l.mes))+'</div></div><div class="dm-im-v">'+BRL(x.d.rep)+'</div></div>'
+        +'<table class="dm-tab"><tbody>';
+      x.d.linhas.forEach(function(r){
+        h+='<tr><td class="dm-t-sg">'+(r.s==='-'?'−':'+')+'</td><td>'+E(r.rot)+(r.dica?'<div class="dm-dica">'+E(r.dica)+'</div>':'')+'</td><td class="dm-t-v '+(r.s==='-'?'dm-neg':'')+'">'+(r.s==='-'?'− ':'')+BRL(r.v)+'</td></tr>';
+      });
+      h+='<tr class="dm-tot"><td></td><td>Valor repassado deste imóvel</td><td class="dm-t-v">'+BRL(x.d.rep)+'</td></tr></tbody></table>'
+        +'<div class="dm-tl"><div class="dm-tl-i"><i class="dm-dot dm-dg"></i><b>'+E(l.dataPag||'—')+'</b><span>Aluguel pago pelo locatário</span></div><div class="dm-tl-l"></div><div class="dm-tl-i"><i class="dm-dot dm-dn"></i><b>'+E(l.dataRep||'—')+'</b><span>Repasse depositado a você'+(dd!=null&&dd>=0?' ('+(dd===0?'no mesmo dia':dd+' dia'+(dd>1?'s':'')+' depois')+')':'')+'</span></div></div></div>';
+    });
+    // Conciliação
+    h+='<div class="dm-sec">Conferência com o depósito</div><div class="dm-card"><table class="dm-tab"><tbody>';
+    imoveis.forEach(function(x){h+='<tr><td>'+E(x.c.end||x.l.contrato)+' <span class="dm-sub">(contrato '+E(x.l.contrato)+')</span></td><td class="dm-t-v">'+BRL(x.d.rep)+'</td></tr>';});
+    h+='<tr class="dm-tot"><td>Soma dos repasses</td><td class="dm-t-v">'+BRL(somaRep)+'</td></tr>'
+      +'<tr class="dm-tot"><td>Valor depositado'+(imoveis.length>1?' (depósito único)':'')+'</td><td class="dm-t-v">'+BRL(depValor)+'</td></tr>'
+      +'<tr><td>Diferença</td><td class="dm-t-v '+(Math.abs(dif)>=0.01?'dm-neg':'dm-ok')+'">'+(Math.abs(dif)>=0.01?BRL(dif):'R$ 0,00 — confere')+'</td></tr></tbody></table>'
+      +(Math.abs(dif)>=0.01?'<div class="dm-note">O valor depositado difere da soma dos repasses em '+BRL(dif)+'. Em caso de dúvida sobre essa diferença, entre em contato com o escritório.</div>':'<div class="dm-note dm-note-ok">O valor depositado corresponde exatamente à soma dos repasses acima.</div>')
+      +'</div>';
+    // Glossário
+    h+='<div class="dm-sec">Como ler este demonstrativo</div><div class="dm-gloss">'
+      +'<div><b>Aluguel recebido</b>O valor pago pelo locatário referente ao mês de competência.</div>'
+      +'<div><b>Multa e juros</b>Acréscimos cobrados do locatário quando o pagamento ocorre após o vencimento; pertencem a você.</div>'
+      +'<div><b>Despesas e encargos</b>Condomínio, IPTU e demais cobranças que passam pelo escritório e são acertadas conforme o contrato.</div>'
+      +'<div><b>Taxa de administração</b>Remuneração do escritório, calculada pelo percentual do contrato de administração.</div>'
+      +'<div><b>Valor repassado</b>O que efetivamente é depositado na sua conta, depois dos descontos acima.</div></div>';
+    // Confira / segurança
+    var senha=imoveis.map(function(x){return x.c.senhaLocador;}).filter(Boolean)[0];
+    h+='<div class="dm-conf"><div><b>Confira no seu extrato</b><br>Procure um crédito de <b>'+BRL(depValor)+'</b> em <b>'+E(dataDep||'—')+'</b>. Se não localizar, fale conosco.'+(senha?'<br><br><b>Código de verificação:</b> <span class="dm-code">'+E(senha)+'</span><br><span class="dm-sub">Confirma que este demonstrativo foi emitido pelo escritório.</span>':'')+'</div>'
+      +'<div><b>Segurança</b><br>O escritório não solicita alteração de dados bancários, senhas ou pagamentos por mensagem. Antes de qualquer mudança, confirme por telefone: <b>(11) 99931-3712</b>.</div></div>';
+    var canon=[ref,nome,depValor.toFixed(2),dataDep].concat(imoveis.map(function(x){return x.l.contrato+':'+x.d.rep.toFixed(2);})).join('|');
+    var hash=demSha256_(canon).toUpperCase();
+    var hashFmt=hash.slice(0,32).replace(/(.{8})/g,'$1 ').trim();
+    var agora=new Date();var carimbo=locDataBRfromDate_(agora)+' às '+('0'+agora.getHours()).slice(-2)+':'+('0'+agora.getMinutes()).slice(-2);
+    h+='<div class="dm-sign"><img class="dm-logo dm-logo-s" src="data:image/png;base64,'+DEM_LOGO_B64_+'" alt=""><div class="dm-sign-m"><div class="dm-sign-t">✓ Documento assinado eletronicamente</div>'
+      +'<div class="dm-sign-n">Adenilson Borges da Silva</div><div class="dm-sub">Corretor de imóveis — CRECI 79505-F</div>'
+      +'<div class="dm-sub">Emitido em '+E(carimbo)+' · Demonstrativo nº '+E(ref)+'</div></div>'
+      +'<div class="dm-sign-h"><div class="dm-lbl">Código de autenticidade</div><div class="dm-hash">'+E(hashFmt)+'</div><div class="dm-sub">Calculado sobre o valor, a data e os imóveis deste repasse. O escritório confirma a autenticidade informando este código.</div></div></div>';
+    h+='<div class="dm-foot">Adenilson Borges da Silva — CRECI 79505-F · Av. Conselheiro Carrão, 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP · adeborges@gmail.com · (11) 99931-3712</div>';
+    h+='</div>';
+    _demCtx={hash:hash,nome:nome,depId:depId||'',imoveis:imoveis,depValor:depValor,dataDep:dataDep,somaRep:somaRep,taxaTot:taxaTot,dif:dif,ref:ref,c0:c0};
+    return h;
+  }
+  window.locDemAbrir=function(nome,depId){
+    document.getElementById('dem-doc').innerHTML=demHtml_(nome,depId||'');
+    document.getElementById('modalDemRepasse').classList.add('open');
+  };
+  function demTexto_(){
+    var x=_demCtx;if(!x)return '';
+    var t='*DEMONSTRATIVO DE REPASSE*\nEscritório Adenilson Borges — CRECI 79505-F\n\n';
+    t+='Olá, '+x.nome+'!\nSeu repasse foi depositado.\n\n';
+    t+='*Valor depositado:* '+BRL(x.depValor)+'\n*Data:* '+x.dataDep+'\n';
+    var c=x.c0;
+    if(c.bancoLocador||c.contaLocador||c.pixLocador)t+='*Conta:* '+[c.bancoLocador,c.agenciaLocador?'ag. '+c.agenciaLocador:'',c.contaLocador?'cc '+c.contaLocador:'',c.pixLocador?'Pix '+c.pixLocador:''].filter(Boolean).join(' · ')+'\n';
+    t+='*Referência:* '+mesExtenso(selMes)+'\n\n*Imóveis:*\n';
+    x.imoveis.forEach(function(i){t+='• '+(i.c.end||i.l.contrato)+' — '+BRL(i.d.rep)+'\n';});
+    t+='\nRecebido dos locatários: '+BRL(x.somaRep+x.taxaTot)+'\n(−) Taxa de administração: '+BRL(x.taxaTot)+'\n(=) Líquido repassado: '+BRL(x.somaRep)+'\n';
+    if(Math.abs(x.dif)>=0.01)t+='\nObs.: diferença de '+BRL(x.dif)+' entre o depósito e a soma dos repasses.\n';
+    var senha=x.imoveis.map(function(i){return i.c.senhaLocador;}).filter(Boolean)[0];
+    if(senha)t+='\n*CÓDIGO DE VERIFICAÇÃO* (confirma que esta mensagem é do escritório): '+senha+'\n';
+    if(x.hash)t+='\n*Código de autenticidade:* '+x.hash.slice(0,32).replace(/(.{8})/g,'$1 ').trim()+'\n';
+    t+='\nSegue em anexo o demonstrativo completo. Qualquer dúvida, estamos à disposição.\n(11) 99931-3712';
+    return t;
+  }
+  window.demImprimir=function(){
+    var src=document.getElementById('dem-doc');
+    if(!src||!src.querySelector('.dm-doc')){alert('Nada para imprimir.');return;}
+    var doc=document.getElementById('demPrintDoc');
+    if(!doc){doc=document.createElement('div');doc.id='demPrintDoc';document.body.appendChild(doc);}
+    doc.innerHTML=src.innerHTML;
+    var tit=document.title;document.title='Demonstrativo de repasse - '+(_demCtx?_demCtx.nome:'');
+    imprimirComClasse_('printing-dem-repasse',250);
+    setTimeout(function(){document.title=tit;},4000);
+  };
+  window.demEnviarWpp=ShareKit.enviarWhatsapp(demTexto_,function(){return _demCtx&&_demCtx.c0?(_demCtx.c0.telLocador1||''):'';},{});
+  window.demEnviarEmail=ShareKit.enviarEmail(function(){return 'Demonstrativo de repasse — '+mesExtenso(selMes)+' — '+(_demCtx?_demCtx.nome:'');},demTexto_,{});
+  window.demCopiarTexto=function(){
+    var t=demTexto_();if(!t)return;
+    try{navigator.clipboard.writeText(t).then(function(){alert('Texto copiado.');});}catch(e){alert('Não foi possível copiar automaticamente.');}
   };
 
   window.locSetBanco=function(contrato,val){setOverride(contrato,{banco:val});gravarSheet(contrato);};
