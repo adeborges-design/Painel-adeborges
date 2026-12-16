@@ -17211,6 +17211,7 @@ window.cpRenderFixas=cpRenderFixas;
     </div>
 
     <!-- 1) LANÇAMENTOS / REPASSES DO MÊS -->
+    <div id="locRepPorLocador"></div>
     <div class="loc-section-title">Lançamentos do mês, cobranças e repasses</div>
     <div class="loc-table-wrap" id="locLancamentosWrap">
       <table class="loc-table">
@@ -18937,6 +18938,29 @@ window.cpRenderFixas=cpRenderFixas;
   </div>
 </div>
 
+<div class="modal-repasse-overlay" id="modalDepRepasse">
+  <div class="repasse-wrap" style="width:min(720px,96vw);max-width:720px">
+    <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
+      <div class="parceiro-toolbar-title" id="dep-titulo" style="color:var(--accent)"></div>
+      <button class="btn-form-cancel" onclick="document.getElementById('modalDepRepasse').classList.remove('open')">✕</button>
+    </div>
+    <div style="padding:20px;max-height:80vh;overflow-y:auto">
+      <div class="loc-note" style="margin-bottom:10px">Marque os imóveis que o depósito cobriu. O sistema marca cada um como Repassado e guarda o valor depositado, para você saber depois se o pagamento foi individual ou em conjunto.</div>
+      <div id="dep-lista" style="margin-bottom:12px"></div>
+      <div style="margin-bottom:10px">Soma dos repasses marcados: <b id="dep-soma"></b></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px">
+        <div class="loc-cfield"><label>Valor depositado (R$)</label><input class="loc-cinput" id="dep-valor" inputmode="decimal" oninput="locDepManual()" placeholder="0,00"></div>
+        <div class="loc-cfield"><label>Data do depósito</label><input class="loc-cinput" id="dep-data" type="date"></div>
+      </div>
+      <div id="dep-dif" style="font-size:13px;margin:8px 0"></div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+        <button class="loc-btn primary" onclick="locDepConfirmar()">✅ Confirmar depósito</button>
+        <span class="msg" id="dep-msg"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-repasse-overlay" id="modalEvolAluguel">
   <div class="repasse-wrap" style="width:min(900px,96vw);max-width:900px">
     <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
@@ -20125,7 +20149,7 @@ window.cpRenderFixas=cpRenderFixas;
         return {id:String(cell(row,ml,'ID')),mes:mesRef(cell(row,ml,'Mes Ref')),contrato:String(cell(row,ml,'Contrato')),aluguel:num(cell(row,ml,'Aluguel')),taxa:num(cell(row,ml,'Taxa Adm')),
           condominio:cell(row,ml,'Condominio'),iptu:cell(row,ml,'IPTU'),
           iptuParcelaNum:cell(row,ml,'IPTU Parcela Numero'),iptuParcelaTotal:cell(row,ml,'IPTU Parcela Total'),
-          reciboEnviado:cell(row,ml,'Recibo Enviado'),dataEnvioRecibo:cell(row,ml,'Data Envio Recibo')||'',vencEx:cell(row,ml,'Vencimento Excepcional')||'',
+          reciboEnviado:cell(row,ml,'Recibo Enviado'),dataEnvioRecibo:cell(row,ml,'Data Envio Recibo')||'',vencEx:cell(row,ml,'Vencimento Excepcional')||'',depId:String(cell(row,ml,'Deposito ID')||''),depValor:cell(row,ml,'Valor Depositado')||'',
           aguaPriv:cell(row,ml,'Agua Privativa'),gasPriv:cell(row,ml,'Gas Privativa'),aguaComum:cell(row,ml,'Agua Comum'),gasPiscina:cell(row,ml,'Gas Piscina'),
           energiaComum:cell(row,ml,'Energia Comum'),taxaLeitura:cell(row,ml,'Taxa Leitura'),fundoFerias:cell(row,ml,'Fundo Ferias'),decimoTerceiro:cell(row,ml,'Decimo Terceiro'),
           desconto:cell(row,ml,'Desconto'),multa:cell(row,ml,'Multa'),juros:cell(row,ml,'Juros'),
@@ -21249,9 +21273,11 @@ window.cpRenderFixas=cpRenderFixas;
              observacoesLocatario:l.observacoesLocatario||'',observacoesLocador:l.observacoesLocador||'',
              valorRecebido:(l.valorRecebido!=null&&l.valorRecebido!=='')?num(l.valorRecebido):'',
              saldoProxMesDesc:l.saldoProxMesDesc||'',saldoProxMesValor:num(l.saldoProxMesValor),
-             vencEx:String(l.vencEx||'').trim()};
+             vencEx:String(l.vencEx||'').trim(),depId:String(l.depId||''),depValor:(l.depValor===''||l.depValor==null)?'':num(l.depValor)};
       if(o){
         if(o.vencEx!=null)r.vencEx=String(o.vencEx).trim();
+        if(o.depId!=null)r.depId=String(o.depId);
+        if(o.depValor!=null)r.depValor=o.depValor===''?'':num(o.depValor);
         if(o.aluguel!=null)r.aluguel=num(o.aluguel);
         if(o.statusAluguel)r.statusAluguel=o.statusAluguel;
         if(o.statusRep)r.statusRep=o.statusRep;
@@ -21449,6 +21475,7 @@ window.cpRenderFixas=cpRenderFixas;
       return true;
     });
     var banks=['Itau','Bradesco','Santander','Caixa','Banco do Brasil','Seguradora','Outro'];
+    var gruposLoc=locGruposLocador_(lstTodos);
     document.getElementById('locTbody').innerHTML=(lst.length?lst:[]).map(function(l){
       var c=contratosById[l.contrato]||{};var rep=effRep(l);
       var repassou=(l.statusRep==='Repassado');
@@ -21479,7 +21506,7 @@ window.cpRenderFixas=cpRenderFixas;
         '<td><input class="loc-row-date" type="date" value="'+brToIso(l.dataPag)+'" onchange="locSetData(\''+E(l.contrato)+'\',this.value)"></td>'+
         '<td style="text-align:center">'+E(c.rep||'-')+'</td>'+
         '<td class="loc-money" style="cursor:pointer" title="Aluguel + multa/juros + encargos cobrados do inquilino + IPTU − desconto — clique para editar" onclick="abrirModalCobrancas(\''+E(l.contrato)+'\')">'+BRL(valorCobradoOf(l))+' <span class="loc-num">✎</span>'+alertaMJ+'</td>'+
-        '<td><span class="loc-row-money loc-row-money-fixo" title="Valor final do repasse (Aluguel + Multa + Juros − Taxa + Encargos) — não é editável aqui: por segurança, sempre coincide com o informe de repasse enviado ao locador.">🔒 '+BRL(rep)+'</span></td>'+
+        '<td><span class="loc-row-money loc-row-money-fixo" title="Valor final do repasse (Aluguel + Multa + Juros − Taxa + Encargos) — não é editável aqui: por segurança, sempre coincide com o informe de repasse enviado ao locador.">🔒 '+BRL(rep)+'</span>'+locRepInfoLinha_(l,gruposLoc)+'</td>'+
         '<td style="text-align:center">'+fmtAtraso(atrasoRepasse)+'</td>'+
         '<td>'+(!locFoiRecebido_(l)?
           '<span class="loc-status-badge '+stCls(l.statusRep)+'" title="Segue o Status Aluguel automaticamente. Só pode ser alterado depois que o aluguel for marcado como Recebido (inclusive a menor/a maior).">'+E(l.statusRep)+' <span class="lock">🔒</span></span>'
@@ -21494,6 +21521,7 @@ window.cpRenderFixas=cpRenderFixas;
       '</tr>';
     }).join('')||'<tr><td colspan="15" style="text-align:center;color:var(--muted);padding:30px">'+(locFiltroAtivo!=='all'?'Nenhum lançamento corresponde a esse filtro neste mês.':'Nenhum lançamento neste mês.')+'</td></tr>';
     if(showRepasse)renderRepasse(lstTodos);
+    locRenderRepPorLocador_(lstTodos);
     if(showResumoLocadores)renderResumoLocadores();
     locAtualizarAlertaVigencia();
     var origem=live?'<b>Sincronizado</b> com as abas <b>LOC_CONTRATOS</b> e <b>LOC_LANCAMENTOS</b> da sua planilha. As baixas são gravadas de volta na planilha (via Apps Script) e também guardadas localmente por segurança.':'<b>Modo local.</b> Configure a planilha em <b>Config</b> para sincronizar com LOC_CONTRATOS/LOC_LANCAMENTOS. Enquanto isso, as alterações ficam salvas neste navegador.';
@@ -21572,7 +21600,7 @@ window.cpRenderFixas=cpRenderFixas;
       'IPTU Parcela Numero':w.iptuParcelaNum||'','IPTU Parcela Total':w.iptuParcelaTotal||'',
       'Recibo Enviado':w.reciboEnviado?'Sim':'Nao','Data Envio Recibo':w.dataEnvioRecibo||'',
       'Observacoes':w.observacoesLocador||'','Observacoes Locatario':w.observacoesLocatario||'',
-      'Vencimento Excepcional':w.vencEx||'','Valor Recebido':(w.valorRecebido!=null&&w.valorRecebido!=='')?w.valorRecebido:'','Saldo Prox Mes Desc':w.saldoProxMesDesc||'','Saldo Prox Mes Valor':w.saldoProxMesValor||''};
+      'Vencimento Excepcional':w.vencEx||'','Valor Recebido':(w.valorRecebido!=null&&w.valorRecebido!=='')?w.valorRecebido:'','Saldo Prox Mes Desc':w.saldoProxMesDesc||'','Saldo Prox Mes Valor':w.saldoProxMesValor||'','Deposito ID':w.depId||'','Valor Depositado':(w.depValor===''||w.depValor==null)?'':w.depValor};
     try{fetch(URL_AS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'atualizar_locl',id:l.id,campos:campos})});}catch(e){}
   }
 
@@ -24512,6 +24540,133 @@ window.cpRenderFixas=cpRenderFixas;
     else if(atual.statusRep==='Repassado')patch.statusRep='Pendente';
     setOverride(contrato,patch);gravarSheet(contrato);locRender();
   };
+  // ---------- REPASSES POR LOCADOR + REGISTRO DO DEPÓSITO REALIZADO ----------
+  // Painel com o total a transferir por locador (um valor só pra fazer a transação bancária) e
+  // registro do depósito: o valor depositado e quais imóveis ele cobriu. Cada lançamento guarda
+  // 'Deposito ID' (identifica o depósito) e 'Valor Depositado' (total do depósito, igual em todos
+  // os imóveis pagos juntos) — assim dá pra saber se o pagamento foi individual ou em conjunto.
+  window.locRepPainelAberto=true;
+  function locElegivelRepasse_(l){return locFoiRecebido_(l)&&l.statusRep!=='Repassado'&&l.statusRep!=='Pago pela seguradora';}
+  function locGruposLocador_(lst){
+    var g={};
+    lst.forEach(function(l){
+      var c=contratosById[l.contrato]||{};var nome=String(c.locador||'—').trim()||'—';
+      var o=g[nome]=g[nome]||{nome:nome,itens:[],total:0,aTransf:0,nAguard:0,jaRep:0};
+      var v=effRep(l);
+      o.itens.push({l:l,c:c,v:v});o.total+=v;
+      if(locElegivelRepasse_(l))o.aTransf+=v;
+      else if(l.statusRep==='Repassado')o.jaRep+=v;
+      else if(l.statusRep!=='Pago pela seguradora')o.nAguard++;
+    });
+    return g;
+  }
+  function locDepositosDoGrupo_(it){
+    var deps={},semReg=[];
+    it.forEach(function(x){
+      if(x.l.statusRep!=='Repassado')return;
+      if(x.l.depId){var d=deps[x.l.depId]=deps[x.l.depId]||{id:x.l.depId,valor:num(x.l.depValor),soma:0,itens:[],data:x.l.dataRep||''};d.soma+=x.v;d.itens.push(x);}
+      else semReg.push(x);
+    });
+    return {deps:Object.keys(deps).map(function(k){return deps[k];}),semReg:semReg};
+  }
+  function locRenderRepPorLocador_(lst){
+    var host=document.getElementById('locRepPorLocador');if(!host)return;
+    var g=locGruposLocador_(lst);
+    var nomes=Object.keys(g).sort(function(a,b){return a.localeCompare(b,'pt-BR',{sensitivity:'base'});});
+    if(!nomes.length){host.innerHTML='';return;}
+    var totalAT=0,nLoc=0;nomes.forEach(function(n){if(g[n].aTransf>0){totalAT+=g[n].aTransf;nLoc++;}});
+    var h='<details id="locRepDet" style="margin:0 0 12px;border:1px solid var(--border2);border-radius:10px;background:var(--surface)"'+(window.locRepPainelAberto?' open':'')+' ontoggle="window.locRepPainelAberto=this.open">'
+      +'<summary style="cursor:pointer;padding:10px 14px;font-weight:600">💰 Repasses por locador — a transferir: <span style="color:var(--accent)">'+BRL(totalAT)+'</span> <span style="font-weight:400;color:var(--muted);font-size:12px">('+nLoc+' locador(es) com valor recebido ainda não repassado)</span></summary>'
+      +'<div style="padding:4px 14px 12px;overflow-x:auto"><table class="loc-table" style="width:100%"><thead><tr><th>Locador</th><th>Imóveis / valor de cada repasse</th><th style="text-align:right">A transferir agora</th><th>Depósitos registrados</th><th></th></tr></thead><tbody>';
+    nomes.forEach(function(n){
+      var o=g[n];
+      var linhas=o.itens.map(function(x){
+        var st=x.l.statusRep==='Repassado'?'<span style="color:var(--green)">repassado</span>':(locFoiRecebido_(x.l)?'<span style="color:var(--accent)">a repassar</span>':'<span style="color:var(--muted)">aguardando recebimento</span>');
+        return '<div style="font-size:12px;white-space:nowrap">'+E(x.l.contrato)+' · '+E((x.c.locatario||'').slice(0,28))+' — <b>'+BRL(x.v)+'</b> ('+st+')</div>';
+      }).join('');
+      var dg=locDepositosDoGrupo_(o.itens);
+      var dh=dg.deps.map(function(d){
+        var dif=Math.round((d.valor-d.soma)*100)/100;
+        return '<div style="font-size:12px">💳 <b>'+BRL(d.valor)+'</b>'+(d.data?' em '+E(d.data):'')+' — '+(d.itens.length>1?'conjunto de '+d.itens.length+' imóveis ('+d.itens.map(function(x){return E(x.l.contrato);}).join(', ')+')':'individual ('+E(d.itens[0].l.contrato)+')')+(Math.abs(dif)>0.009?' <span style="color:var(--red)" title="Valor depositado diferente da soma dos repasses">⚠ diferença '+BRL(dif)+'</span>':'')+'</div>';
+      }).join('')+dg.semReg.map(function(x){return '<div style="font-size:12px;color:var(--muted)">'+E(x.l.contrato)+': repassado, sem depósito registrado</div>';}).join('');
+      var aprox=o.aTransf>0?('<span style="font-size:15px;font-weight:700;color:var(--accent)">'+BRL(o.aTransf)+'</span>'):'<span style="color:var(--muted)">—</span>';
+      var bt=o.aTransf>0?'<button class="loc-btn primary" style="white-space:nowrap" data-nome="'+E(n)+'" onclick="locDepAbrir(this.getAttribute(\'data-nome\'))">💳 Registrar depósito</button>':(o.nAguard?'<span style="color:var(--muted);font-size:12px">aguarda recebimento</span>':'<span style="color:var(--green)">✓</span>');
+      h+='<tr><td><b>'+E(n)+'</b>'+(o.itens.length>1?'<div class="loc-num" style="font-size:11px">'+o.itens.length+' imóveis · total do mês '+BRL(o.total)+'</div>':'')+'</td><td>'+linhas+'</td><td style="text-align:right">'+aprox+'</td><td>'+(dh||'<span style="color:var(--muted);font-size:12px">—</span>')+'</td><td>'+bt+'</td></tr>';
+    });
+    h+='</tbody></table></div></details>';
+    host.innerHTML=h;
+  }
+  function locRepInfoLinha_(l,grupos){
+    var c=contratosById[l.contrato]||{};var nome=String(c.locador||'—').trim()||'—';
+    var o=grupos[nome];var h='';
+    if(o&&o.itens.length>1)h+='<div class="loc-num" style="font-size:10px;margin-top:2px" title="Soma dos repasses de todos os imóveis deste locador no mês">Σ '+E(nome.split(' ')[0])+': '+BRL(o.total)+' ('+o.itens.length+')'+(o.aTransf>0&&o.aTransf!==o.total?' · a transferir '+BRL(o.aTransf):'')+'</div>';
+    if(l.statusRep==='Repassado'&&l.depId){
+      var n=o?o.itens.filter(function(x){return x.l.depId===l.depId;}).length:1;
+      h+='<div style="font-size:10px;color:var(--green);margin-top:2px" title="Depósito registrado: '+BRL(num(l.depValor))+(n>1?' (pago junto com outros '+(n-1)+' imóvel(is) do mesmo locador)':' (individual)')+'">💳 '+BRL(num(l.depValor))+(n>1?' · junto c/ '+(n-1):'')+'</div>';
+    }
+    return h;
+  }
+  var locDepEdit=false,locDepNome='';
+  window.locDepAbrir=function(nome){
+    locDepNome=nome;locDepEdit=false;
+    var lst=workingList().filter(function(l){return l.mes===selMes&&String((contratosById[l.contrato]||{}).locador||'—').trim()===nome;});
+    var h='';
+    lst.forEach(function(l,i){
+      var c=contratosById[l.contrato]||{};var ok=locFoiRecebido_(l)&&l.statusRep!=='Pago pela seguradora';
+      var pre=locElegivelRepasse_(l);
+      h+='<label style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border2)'+(ok?'':';opacity:.5')+'"><input type="checkbox" class="dep-chk" data-contrato="'+E(l.contrato)+'" data-v="'+(Math.round(effRep(l)*100)/100)+'"'+(pre?' checked':'')+(ok?'':' disabled')+' onchange="locDepRecalc()">'
+        +'<span style="flex:1">'+E(l.contrato)+' — '+E(c.locatario||'')+'<br><span style="font-size:11px;color:var(--muted)">'+E(c.end||'')+' · '+E(l.statusRep)+(ok?'':' (aluguel ainda não recebido)')+(l.depId?' · depósito já registrado '+BRL(num(l.depValor)):'')+'</span></span><b>'+BRL(effRep(l))+'</b></label>';
+    });
+    document.getElementById('dep-titulo').textContent='Registrar depósito — '+nome;
+    document.getElementById('dep-lista').innerHTML=h||'<div style="color:var(--muted)">Nenhum lançamento deste locador no mês.</div>';
+    var d=new Date();document.getElementById('dep-data').value=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+    document.getElementById('dep-msg').textContent='';
+    document.getElementById('modalDepRepasse').classList.add('open');
+    locDepRecalc();
+  };
+  window.locDepRecalc=function(){
+    var soma=0,n=0;
+    Array.prototype.forEach.call(document.querySelectorAll('.dep-chk'),function(c){if(c.checked){soma+=num(c.getAttribute('data-v'));n++;}});
+    soma=Math.round(soma*100)/100;
+    document.getElementById('dep-soma').textContent=BRL(soma)+' ('+n+' imóvel(is) marcado(s))';
+    var inp=document.getElementById('dep-valor');
+    if(!locDepEdit)inp.value=soma?String(soma.toFixed(2)).replace('.',','):'';
+    locDepDif();
+  };
+  window.locDepManual=function(){locDepEdit=true;locDepDif();};
+  window.locDepDif=function(){
+    var soma=0;Array.prototype.forEach.call(document.querySelectorAll('.dep-chk'),function(c){if(c.checked)soma+=num(c.getAttribute('data-v'));});
+    var dep=num(document.getElementById('dep-valor').value);
+    var dif=Math.round((dep-soma)*100)/100;
+    var el=document.getElementById('dep-dif');
+    if(!dep){el.textContent='';return;}
+    if(Math.abs(dif)<0.01){el.style.color='var(--green)';el.textContent='Confere com a soma dos repasses.';}
+    else{el.style.color='var(--red)';el.textContent='Diferença de '+BRL(dif)+' em relação à soma dos repasses ('+(dif>0?'depositou a mais':'depositou a menos')+').';}
+  };
+  window.locDepConfirmar=function(){
+    var chks=Array.prototype.filter.call(document.querySelectorAll('.dep-chk'),function(c){return c.checked;});
+    var msg=document.getElementById('dep-msg');
+    if(!chks.length){msg.style.color='var(--red)';msg.textContent='Marque pelo menos um imóvel.';return;}
+    var dep=num(document.getElementById('dep-valor').value);
+    if(!dep||dep<=0){msg.style.color='var(--red)';msg.textContent='Informe o valor depositado.';return;}
+    var iso=document.getElementById('dep-data').value;
+    if(!iso){msg.style.color='var(--red)';msg.textContent='Informe a data do depósito.';return;}
+    var soma=0;chks.forEach(function(c){soma+=num(c.getAttribute('data-v'));});
+    var dif=Math.round((dep-soma)*100)/100;
+    if(Math.abs(dif)>=0.01&&!confirm('O valor depositado ('+BRL(dep)+') difere da soma dos repasses marcados ('+BRL(soma)+') em '+BRL(dif)+'.\n\nConfirmar mesmo assim?'))return;
+    var dataBR=isoToBr(iso);
+    var id='D'+iso.replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+    var contratos=[];
+    chks.forEach(function(c){
+      var ct=c.getAttribute('data-contrato');contratos.push(ct);
+      setOverride(ct,{statusRep:'Repassado',dataRep:dataBR,depId:id,depValor:dep});
+      gravarSheet(ct);
+    });
+    logAuditoria_('Depósito de repasse',contratos.join(', '),'Locador '+locDepNome+' — depositado '+BRL(dep)+' em '+dataBR+(contratos.length>1?' (conjunto de '+contratos.length+' imóveis)':' (individual)')+(Math.abs(dif)>=0.01?' — diferença '+BRL(dif):''));
+    document.getElementById('modalDepRepasse').classList.remove('open');
+    locRender();
+  };
+
   window.locSetBanco=function(contrato,val){setOverride(contrato,{banco:val});gravarSheet(contrato);};
   // Marca/desmarca manualmente o "Recibo Enviado" do mês selecionado (além de ser marcado
   // sozinho ao usar WhatsApp/E-mail/Foto/Imprimir no recibo — ver locMarcarReciboEnviado_).
