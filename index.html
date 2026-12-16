@@ -17189,6 +17189,7 @@ window.cpRenderFixas=cpRenderFixas;
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';locAuditoriaAbrir()">📜 Histórico</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';avisoAbrir()">✉️ Cartas</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';cadmAbrir()" title="Gera o contrato de administração da locação, com assinatura eletrônica e sem testemunhas">📑 Contrato de administração</button>
+          <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';locDemMenuAbrir()" title="Demonstrativo do repasse depositado ao locador, para enviar ao cliente">📄 Demonstrativo de repasse</button>
           <button class="loc-btn" style="display:block;width:100%;text-align:left;border:none;border-radius:0;padding:10px 14px;border-top:1px solid var(--border2)" onclick="document.getElementById('locMenuRelatorios').style.display='none';evolAbrir()" title="Valor inicial e reajustes do aluguel, com percentuais">💲 Evolução do aluguel</button>
         </div>
       </div>
@@ -18951,6 +18952,8 @@ window.cpRenderFixas=cpRenderFixas;
         <button class="btn-recibo-print" onclick="demEnviarEmail()">✉️ E-mail</button>
         <button class="btn-recibo-print" onclick="demCopiarTexto()">📋 Copiar texto</button>
       </div>
+      <div style="margin-bottom:12px"><label style="font-size:12px;color:var(--muted)">Repasse (do mês selecionado na tela)</label>
+        <select class="loc-cinput" id="dem-sel" onchange="locDemEscolher(this.value)" style="width:100%"></select></div>
       <div class="loc-note" style="margin-bottom:12px">Dica: envie a mensagem (WhatsApp/e-mail) com o resumo e anexe o PDF gerado em "Imprimir / Salvar em PDF".</div>
       <div id="dem-doc"></div>
     </div>
@@ -24914,7 +24917,32 @@ window.cpRenderFixas=cpRenderFixas;
     _demCtx={hash:hash,nome:nome,depId:depId||'',imoveis:imoveis,depValor:depValor,dataDep:dataDep,somaRep:somaRep,taxaTot:taxaTot,dif:dif,ref:ref,c0:c0};
     return h;
   }
+  window.locDemMenuAbrir=function(){
+    var lst=workingList().filter(function(l){return l.mes===selMes&&l.statusRep==='Repassado';});
+    var chaves={};
+    lst.forEach(function(l){
+      var c=contratosById[l.contrato]||{};var nome=String(c.locador||'—').trim();
+      var k=nome+'||'+(l.depId||'');
+      var o=chaves[k]=chaves[k]||{nome:nome,dep:l.depId||'',n:0,v:0,data:l.dataRep||'',dv:l.depValor};
+      o.n++;o.v+=effRep(l);
+    });
+    var ks=Object.keys(chaves).sort();
+    var sel=document.getElementById('dem-sel');
+    if(!ks.length){
+      sel.innerHTML='<option value="">Nenhum repasse registrado neste mês</option>';
+      document.getElementById('dem-doc').innerHTML='<p style="padding:30px;text-align:center;color:#667">Ainda não há imóveis com Status Repasse "Repassado" no mês selecionado. Marque o repasse (ou use "💳 Registrar depósito" no painel Repasses por locador) e volte aqui.</p>';
+      document.getElementById('modalDemRepasse').classList.add('open');return;
+    }
+    sel.innerHTML=ks.map(function(k){var o=chaves[k];return '<option value="'+E(k)+'">'+E(o.nome)+' — '+(o.dv!==''&&o.dv!=null?BRL(num(o.dv)):BRL(o.v))+' — '+E(o.data||'sem data')+' ('+o.n+' imóvel(is)'+(o.dep?'':', sem depósito registrado')+')</option>';}).join('');
+    locDemEscolher(ks[0]);
+    document.getElementById('modalDemRepasse').classList.add('open');
+  };
+  window.locDemEscolher=function(k){
+    if(!k)return;var p=k.split('||');
+    document.getElementById('dem-doc').innerHTML=demHtml_(p[0],p[1]||'');
+  };
   window.locDemAbrir=function(nome,depId){
+    document.getElementById('dem-sel').innerHTML='<option>'+E(nome)+'</option>';
     document.getElementById('dem-doc').innerHTML=demHtml_(nome,depId||'');
     document.getElementById('modalDemRepasse').classList.add('open');
   };
