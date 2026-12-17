@@ -4300,6 +4300,14 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
             <label>Chave de Acesso do Processo <span style="font-weight:400;color:var(--muted)">(chave de consulta do tribunal, quando houver)</span></label>
             <input type="text" id="ed-chaveAcesso" placeholder="Chave de acesso emitida pelo tribunal para consulta do processo">
           </div>
+          <div class="form-field">
+            <label>🔒 Processo sigiloso (segredo de justiça)?</label>
+            <select id="ed-sigiloso" onchange="sigiloToggle('ed')"><option value="">Não</option><option value="Sim">Sim</option></select>
+          </div>
+          <div class="form-field" id="ed-senhaSigiloWrap" style="display:none">
+            <label>Senha de acesso ao processo sigiloso</label>
+            <input type="text" id="ed-senhaSigilo" placeholder="Senha/credencial para acessar os autos" autocomplete="off">
+          </div>
           <div class="form-field form-full" style="position:relative">
             <label>🔗 Processo Principal <span style="font-weight:400;color:var(--muted)">(preencha se este for apensado, incidente, recurso ou cumprimento de sentença de outro processo já cadastrado)</span></label>
             <input type="text" id="ed-processoPrincipal" placeholder="Digite o nome do cliente ou número do processo principal..." oninput="buscarProcessoPrincipal(this.value,'ed')" autocomplete="off" data-no-copy="1">
@@ -4938,6 +4946,14 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
           <div class="form-field form-full">
             <label>Chave de Acesso do Processo <span style="font-weight:400;color:var(--muted)">(chave de consulta do tribunal, quando houver)</span></label>
             <input type="text" id="cad-chaveAcesso" placeholder="Chave de acesso emitida pelo tribunal para consulta do processo">
+          </div>
+          <div class="form-field">
+            <label>🔒 Processo sigiloso (segredo de justiça)?</label>
+            <select id="cad-sigiloso" onchange="sigiloToggle('cad')"><option value="">Não</option><option value="Sim">Sim</option></select>
+          </div>
+          <div class="form-field" id="cad-senhaSigiloWrap" style="display:none">
+            <label>Senha de acesso ao processo sigiloso</label>
+            <input type="text" id="cad-senhaSigilo" placeholder="Senha/credencial para acessar os autos" autocomplete="off">
           </div>
           <div class="form-field form-full" style="position:relative">
             <label>🔗 Processo Principal <span style="font-weight:400;color:var(--muted)">(preencha se este for apensado, incidente, recurso ou cumprimento de sentença de outro processo já cadastrado)</span></label>
@@ -6616,6 +6632,10 @@ window.notaExcluir=function(id){
 // Desativar/reativar a senha de acesso e trocar a senha, ambos direto pela tela de
 // Configurações (sem precisar editar o Código.gs nem o HASH fixo no index.html). A lógica de
 // fato (localStorage, hash) mora no script do "gate" lá no topo do arquivo — aqui é só a UI.
+function sigiloToggle(pre){
+  var sel=document.getElementById(pre+'-sigiloso'),w=document.getElementById(pre+'-senhaSigiloWrap');
+  if(w)w.style.display=(sel&&sel.value==='Sim')?'':'none';
+}
 function cfgAlternarSenha(){
   var chk = document.getElementById('cfgSenhaDesativada');
   var camposWrap = document.getElementById('cfgSenhaCamposWrap');
@@ -6945,6 +6965,8 @@ function parseProcessos(rows) {
     const repCargo          = get(row, 'Representante Cargo', -1);
     const chaveAcesso       = get(row, 'Chave de Acesso',    -1);
     const senhaCliente      = get(row, 'Senha Cliente',      -1);
+    const sigiloso          = get(row, 'Sigiloso',           -1);
+    const senhaSigilo       = get(row, 'Senha Sigilo',       -1);
     const advAdvNome        = get(row, 'Advogado Adversário Nome', -1);
     const advAdvOab         = get(row, 'Advogado Adversário OAB', -1);
     const advAdvTelefone    = get(row, 'Advogado Adversário Telefone', -1);
@@ -7032,7 +7054,7 @@ function parseProcessos(rows) {
     allProcessos.push({
       nro: parseInt(nro),
       _uid: i,
-      nome, processo, sistema, chaveAcesso, senhaCliente,
+      nome, processo, sistema, chaveAcesso, senhaCliente, sigiloso, senhaSigilo,
       vara, juiz, juizAtuante, tribunal, linkArtefato, cpfCnpj, rg, estadoCivil, profissao, dataNasc,
       endereco, bairro, complemento, cep, cidade, estado,
       valorHonorarios, numParcelas, valorEntrada, valorParcela, diaVencimento, datasVencimento,
@@ -8172,6 +8194,7 @@ function renderCard(p, idx) {
         <div class="processo-numero">${escHtml(p.processo) || '(sem número)'}</div>
         ${p.dataAutuacao ? `<div style="font-size:11px;color:var(--muted)">📅 Autuação: ${formatDate(p.dataAutuacao)}</div>` : ''}
         ${p.chaveAcesso ? `<div style="font-size:11px;color:var(--muted)">🔑 Chave de acesso: ${escHtml(p.chaveAcesso)}</div>` : ''}
+        ${(p.sigiloso||'').toUpperCase() === 'SIM' ? `<div style="font-size:11px;color:var(--muted)">🔒 Processo sigiloso${p.senhaSigilo ? ' — senha: ' + escHtml(p.senhaSigilo) : ' — senha não cadastrada'}</div>` : ''}
         ${(() => {
           let html = '';
           if (p.processoPrincipal) {
@@ -13978,6 +14001,9 @@ function abrirEdicao(uid) {
   // Preencher campos - Dados do Processo
   document.getElementById('ed-processo').value = p.processo || '';
   document.getElementById('ed-chaveAcesso').value = p.chaveAcesso || '';
+  document.getElementById('ed-sigiloso').value = (p.sigiloso||'').toUpperCase() === 'SIM' ? 'Sim' : '';
+  document.getElementById('ed-senhaSigilo').value = p.senhaSigilo || '';
+  sigiloToggle('ed');
   document.getElementById('ed-processoPrincipal').value = p.processoPrincipal || '';
   document.getElementById('ed-tipoVinculo').value = p.tipoVinculo || '';
   document.getElementById('ed-sistema').value = p.sistema || '';
@@ -14146,6 +14172,8 @@ async function salvarEdicao() {
     'Chave PIX': document.getElementById('ed-chavePix').value,
     'Número do Processo': document.getElementById('ed-processo').value,
     'Chave de Acesso': document.getElementById('ed-chaveAcesso').value,
+    'Sigiloso': document.getElementById('ed-sigiloso').value,
+    'Senha Sigilo': document.getElementById('ed-sigiloso').value === 'Sim' ? document.getElementById('ed-senhaSigilo').value : '',
     'Processo Principal': document.getElementById('ed-processoPrincipal').value,
     'Tipo de Vinculo': document.getElementById('ed-processoPrincipal').value ? document.getElementById('ed-tipoVinculo').value : '',
     'Sistema': document.getElementById('ed-sistema').value,
@@ -14618,6 +14646,7 @@ function abrirCadastro() {
   });
   document.getElementById('cad-tipoPessoa').value = 'Física';
   togglePessoaJuridica('cad');
+  document.getElementById('cad-sigiloso').value = ''; document.getElementById('cad-senhaSigilo').value = ''; sigiloToggle('cad');
   var _bcr = document.getElementById('cad-buscaClienteResultados'); if (_bcr) { _bcr.style.display='none'; _bcr.innerHTML=''; }
   var _ppr = document.getElementById('cad-processoPrincipalResultados'); if (_ppr) { _ppr.style.display='none'; _ppr.innerHTML=''; }
   ['cad-honorarios','cad-parcelas','cad-entrada','cad-valorParcela',
@@ -14864,6 +14893,8 @@ async function salvarCadastro() {
     'Chave PIX': document.getElementById('cad-chavePix').value,
     'Número do Processo': document.getElementById('cad-processo').value,
     'Chave de Acesso': document.getElementById('cad-chaveAcesso').value,
+    'Sigiloso': document.getElementById('cad-sigiloso').value,
+    'Senha Sigilo': document.getElementById('cad-sigiloso').value === 'Sim' ? document.getElementById('cad-senhaSigilo').value : '',
     'Processo Principal': document.getElementById('cad-processoPrincipal').value,
     'Tipo de Vinculo': document.getElementById('cad-processoPrincipal').value ? document.getElementById('cad-tipoVinculo').value : '',
     'Sistema': document.getElementById('cad-sistema').value,
