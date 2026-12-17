@@ -25001,9 +25001,10 @@ window.cpRenderFixas=cpRenderFixas;
     var doc=document.getElementById('demPrintDoc');
     if(!doc){doc=document.createElement('div');doc.id='demPrintDoc';document.body.appendChild(doc);}
     doc.innerHTML=src.innerHTML;
-    var tit=document.title;document.title='Demonstrativo de repasse - '+(_demCtx?_demCtx.nome:'');
+    var tit=document.title;var mm=String(selMes||'').replace('/','_');document.title='Demonstrativo de repasse - '+(_demCtx?String(_demCtx.nome).replace(/[\\\/:*?"<>|]+/g,' ').trim():'')+(mm?' - '+mm:'');
     imprimirComClasse_('printing-dem-repasse',250);
-    setTimeout(function(){document.title=tit;},4000);
+    setTimeout(function(){document.title=tit;},60000);
+    window.addEventListener('afterprint',function f(){document.title=tit;window.removeEventListener('afterprint',f);});
   };
   window.demEnviarWpp=ShareKit.enviarWhatsapp(demTexto_,function(){return _demCtx&&_demCtx.c0?(_demCtx.c0.telLocador1||''):'';},{});
   window.demEnviarEmail=ShareKit.enviarEmail(function(){return 'Demonstrativo de repasse — '+mesExtenso(selMes)+' — '+(_demCtx?_demCtx.nome:'');},demTexto_,{});
