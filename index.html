@@ -19782,6 +19782,10 @@ window.cpRenderFixas=cpRenderFixas;
   .dm-grid .dm-conta { grid-column:1/-1; }
   .dm-aviso-tela { margin-top:8px; padding:8px 10px; border:1px dashed #c9a24a; background:#fff8e6; color:#6b5a1e; font-size:12px; border-radius:6px; }
   body.printing-dem-repasse .dm-aviso-tela { display:none !important; }
+  .dm-page { break-after:page; page-break-after:always; padding-bottom:16px; margin-bottom:16px; border-bottom:1px dashed #cfd6e4; }
+  .dm-page:last-child { break-after:auto; page-break-after:auto; border-bottom:0; margin-bottom:0; }
+  .dm-mini { display:flex; justify-content:space-between; gap:10px; font-size:8.5pt; color:#6b7385; border-bottom:2px solid #14213d; padding-bottom:6px; margin-bottom:6px; }
+  @media print { .dm-page { border-bottom:0 !important; margin-bottom:0 !important; padding-bottom:0 !important; } }
   .dm-grid .dm-card { margin-bottom:0; }
   .dm-lbl { font-size:8.5pt; text-transform:uppercase; letter-spacing:.8px; color:#6b7385; font-weight:600; }
   .dm-val { font-size:12pt; font-weight:700; color:#14213d; margin-top:2px; }
@@ -24866,7 +24870,7 @@ window.cpRenderFixas=cpRenderFixas;
     var pctLiq=bruto>0?Math.round(somaRep/bruto*1000)/10:100;
     var pctTx=Math.round((100-pctLiq)*10)/10;
     var mesRef=mesExtenso(selMes);
-    var h='<div class="dm-doc">';
+    var h='<div class="dm-doc"><div class="dm-page">';
     // Cabeçalho
     h+='<div class="dm-top"><div class="dm-brandbox"><img class="dm-logo" src="data:image/png;base64,'+DEM_LOGO_B64_+'" alt="AB"><div><div class="dm-brand">Adenilson Borges</div><div class="dm-brand-sub">Administração de Locações · CRECI 79505-F</div></div></div>'
       +'<div class="dm-top-r"><div class="dm-kicker">Demonstrativo de repasse</div><div class="dm-ref">Nº '+E(ref)+'</div><div class="dm-ref">Emitido em '+E(locDataBRfromDate_(new Date()))+'</div></div></div>';
@@ -24900,20 +24904,21 @@ window.cpRenderFixas=cpRenderFixas;
       +'<div class="dm-bar" title="Distribuição do valor recebido"><span class="dm-bar-g" style="width:'+pctLiq+'%">'+String(pctLiq).replace('.',',')+'% para você</span>'+(taxaTot>0?'<span class="dm-bar-o" style="width:'+Math.max(pctTx,0)+'%"></span>':'')+'</div>'
       +(taxaTot>0?'<div class="dm-bar-leg"><span><i class="dm-dot dm-dg"></i> Repassado a você</span><span><i class="dm-dot dm-do"></i> Taxa de administração ('+String(pctTx).replace('.',',')+'%)</span></div>':'');
     // Por imóvel
-    h+='<div class="dm-sec">Como chegamos a cada valor</div>';
-    imoveis.forEach(function(x){
+    h+='</div>';
+    imoveis.forEach(function(x,ix){
       var l=x.l,c=x.c;
       var dd=demDias_(l.dataPag,l.dataRep);
-      h+='<div class="dm-card dm-im"><div class="dm-im-h"><div><div class="dm-im-t">'+E(c.end||'Imóvel')+'</div><div class="dm-sub">Contrato '+E(l.contrato)+' · Locatário: '+E(c.locatario||'—')+' · Referência '+E(mesExtenso(l.mes))+'</div></div><div class="dm-im-v">'+BRL(x.d.rep)+'</div></div>'
+      h+='<div class="dm-page"><div class="dm-mini"><span>Demonstrativo de repasse nº '+E(ref)+'</span><span>'+E(nome)+' · '+E(mesRef)+'</span></div><div class="dm-sec">Como chegamos ao valor — imóvel '+(ix+1)+' de '+imoveis.length+'</div><div class="dm-card dm-im"><div class="dm-im-h"><div><div class="dm-im-t">'+E(c.end||'Imóvel')+'</div><div class="dm-sub">Contrato '+E(l.contrato)+' · Locatário: '+E(c.locatario||'—')+' · Referência '+E(mesExtenso(l.mes))+'</div></div><div class="dm-im-v">'+BRL(x.d.rep)+'</div></div>'
         +'<table class="dm-tab"><tbody>';
       x.d.linhas.forEach(function(r){
         h+='<tr><td class="dm-t-sg">'+(r.s==='-'?'−':'+')+'</td><td>'+E(r.rot)+(r.dica?'<div class="dm-dica">'+E(r.dica)+'</div>':'')+'</td><td class="dm-t-v '+(r.s==='-'?'dm-neg':'')+'">'+(r.s==='-'?'− ':'')+BRL(r.v)+'</td></tr>';
       });
       h+='<tr class="dm-tot"><td></td><td>Valor repassado deste imóvel</td><td class="dm-t-v">'+BRL(x.d.rep)+'</td></tr></tbody></table>'
         +'<div class="dm-tl"><div class="dm-tl-i"><i class="dm-dot dm-dg"></i><b>'+E(l.dataPag||'—')+'</b><span>Aluguel pago pelo locatário</span></div><div class="dm-tl-l"></div><div class="dm-tl-i"><i class="dm-dot dm-dn"></i><b>'+E(l.dataRep||'—')+'</b><span>Repasse depositado a você'+(dd!=null&&dd>=0?' ('+(dd===0?'no mesmo dia':dd+' dia'+(dd>1?'s':'')+' depois')+')':'')+'</span></div></div></div>';
+      h+='</div>';
     });
     // Conciliação
-    h+='<div class="dm-sec">Conferência com o depósito</div><div class="dm-card"><table class="dm-tab"><tbody>';
+    h+='<div class="dm-page"><div class="dm-mini"><span>Demonstrativo de repasse nº '+E(ref)+'</span><span>'+E(nome)+' · '+E(mesRef)+'</span></div><div class="dm-sec">Conferência com o depósito</div><div class="dm-card"><table class="dm-tab"><tbody>';
     imoveis.forEach(function(x){h+='<tr><td>'+E(x.c.end||x.l.contrato)+' <span class="dm-sub">(contrato '+E(x.l.contrato)+')</span></td><td class="dm-t-v">'+BRL(x.d.rep)+'</td></tr>';});
     h+='<tr class="dm-tot"><td>Soma dos repasses</td><td class="dm-t-v">'+BRL(somaRep)+'</td></tr>'
       +'<tr class="dm-tot"><td>Valor depositado'+(imoveis.length>1?' (depósito único)':'')+'</td><td class="dm-t-v">'+BRL(depValor)+'</td></tr>'
@@ -24921,7 +24926,7 @@ window.cpRenderFixas=cpRenderFixas;
       +(Math.abs(dif)>=0.01?'<div class="dm-note">O valor depositado difere da soma dos repasses em '+BRL(dif)+'. Em caso de dúvida sobre essa diferença, entre em contato com o escritório.</div>':'<div class="dm-note dm-note-ok">O valor depositado corresponde exatamente à soma dos repasses acima.</div>')
       +'</div>';
     // Glossário
-    h+='<div class="dm-sec">Como ler este demonstrativo</div><div class="dm-gloss">'
+    h+='</div><div class="dm-page"><div class="dm-mini"><span>Demonstrativo de repasse nº '+E(ref)+'</span><span>'+E(nome)+' · '+E(mesRef)+'</span></div><div class="dm-sec">Como ler este demonstrativo</div><div class="dm-gloss">'
       +'<div><b>Aluguel recebido</b>O valor pago pelo locatário referente ao mês de competência.</div>'
       +'<div><b>Multa e juros</b>Acréscimos cobrados do locatário quando o pagamento ocorre após o vencimento; pertencem a você.</div>'
       +'<div><b>Despesas e encargos</b>Condomínio, IPTU e demais cobranças que passam pelo escritório e são acertadas conforme o contrato.</div>'
@@ -24940,7 +24945,7 @@ window.cpRenderFixas=cpRenderFixas;
       +'<div class="dm-sub">Emitido em '+E(carimbo)+' · Demonstrativo nº '+E(ref)+'</div></div>'
       +'<div class="dm-sign-h"><div class="dm-lbl">Código de autenticidade</div><div class="dm-hash">'+E(hashFmt)+'</div><div class="dm-sub">Calculado sobre o valor, a data e os imóveis deste repasse. O escritório confirma a autenticidade informando este código.</div></div></div>';
     h+='<div class="dm-foot">Adenilson Borges da Silva — CRECI 79505-F · Av. Conselheiro Carrão, 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP · adeborges@gmail.com · (11) 99931-3712</div>';
-    h+='</div>';
+    h+='</div></div>';
     _demCtx={hash:hash,nome:nome,depId:depId||'',imoveis:imoveis,depValor:depValor,dataDep:dataDep,somaRep:somaRep,taxaTot:taxaTot,dif:dif,ref:ref,c0:c0};
     return h;
   }
