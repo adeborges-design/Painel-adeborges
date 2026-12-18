@@ -4031,7 +4031,7 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
     <div class="hon-main">
 
       <div class="hon-section-title">
-        <span>Lançamentos</span>
+        <span>Lançamentos <button type="button" onclick="honContasAbrir()" title="Cadastrar e editar as contas usadas para cobrar os clientes" style="margin-left:10px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;border:1px solid var(--border2,#3a4658);background:transparent;color:var(--text);cursor:pointer">🏦 Contas para cobrança</button></span>
         <span id="honContadorLanc" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)"></span>
       </div>
 
@@ -5313,6 +5313,8 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
         </svg>
         Clique no texto para editar
       </div>
+      <label id="docContaWrap" style="display:none;align-items:center;gap:6px;font-size:12px;margin-right:8px">Conta Pix do contrato:
+        <select id="docContaSel" onchange="honDocTrocarConta()" style="max-width:200px;padding:4px 6px;border-radius:6px"></select></label>
       <div id="docToolbarComExtra" style="display:none;gap:10px">
         <button class="btn-parc-wpp" onclick="comDocEnviarWhats()">📱 WhatsApp</button>
         <button class="btn-parc-email" onclick="comDocEnviarEmail()">✉️ E-mail</button>
@@ -5339,6 +5341,8 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
   <div class="recibo-wrap">
     <div class="recibo-toolbar">
       <div class="recibo-toolbar-title">Recibo de Honorários</div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:inherit;margin-right:8px">Conta:
+        <select id="recContaSel" onchange="honReciboAplicarConta()" style="max-width:210px;padding:4px 6px;border-radius:6px"></select></label>
       <button class="btn-recibo-limpar" onclick="limparRecibo()">✕ Limpar</button>
       <button class="btn-recibo-print" onclick="imprimirRecibo()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -5454,11 +5458,10 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
         </div>
         <div class="recibo-pix-area">
           <div class="recibo-pix-label">Pagamento via PIX</div>
-          <img class="recibo-qr" id="recQrImg"
-            src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&ecc=M&data=00020126360014BR.GOV.BCB.PIX0114513282800001005204000053039865802BR5920ADENILSON%20BORGES%20ADV6009SAO%20PAULO62070503%2A%2A%2A63046A92"
-            alt="QR PIX" style="width:120px;height:120px;border:1px solid #c8bea8;border-radius:4px;display:block;margin:0 auto">
-          <div class="recibo-pix-chave">51.328.280/0001-00</div>
-          <div style="font-size:10px;color:#5a6a7a">CNPJ — Chave Pix</div>
+          <img class="recibo-qr" id="recQrImg" src="" alt="QR PIX" style="width:120px;height:120px;border:1px solid #c8bea8;border-radius:4px;display:block;margin:0 auto">
+          <div class="recibo-pix-chave" id="recPixChave"></div>
+          <div style="font-size:10px;color:#5a6a7a" id="recPixTipo">Chave Pix</div>
+          <div style="font-size:10px;color:#5a6a7a;margin-top:3px" id="recPixConta"></div>
         </div>
       </div>
 
@@ -5582,6 +5585,8 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
   <div class="card-preview-wrap">
     <div class="card-preview-title" id="cardHonTituloModal">Card de Honorários</div>
     <div class="card-preview-sub" id="cardHonPreviewSub">pré-visualização para envio</div>
+    <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0 10px;font-size:12px;color:var(--muted)">Conta para esta cobrança:
+      <select id="cardHonContaSel" onchange="honCardTrocarConta()" style="max-width:240px;padding:5px 8px;border-radius:6px"></select></div>
 
     <div class="atend-card" id="atendCardHon">
       <div class="atend-header">
@@ -5604,13 +5609,8 @@ input[placeholder^="Buscar"]:focus, input[placeholder^="Filtrar"]:focus, input[p
         <div class="atend-section">
           <div class="atend-section-label">Dados para Pagamento</div>
           <div class="atend-box destaque-adv" style="text-align:center">
-            <div style="text-align:left;margin-bottom:10px">
-              <div>Favorecido: <strong>Adenilson Borges Sociedade Individual de Advocacia</strong></div><div>CNPJ: <strong>51.328.280/0001-00</strong></div>
-              <div>Banco: <strong>301 - Dock IP S.A.</strong> &nbsp;|&nbsp; Agência: <strong>0001</strong> &nbsp;|&nbsp; Conta Corrente: <strong>3111740-2</strong></div>
-              <div>Chave Pix: <strong>51.328.280/0001-00 (CNPJ)</strong></div>
-            </div>
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&ecc=M&data=00020126360014BR.GOV.BCB.PIX0114513282800001005204000053039865802BR5920ADENILSON%20BORGES%20ADV6009SAO%20PAULO62070503%2A%2A%2A63046A92"
-              alt="QR Code Pix" style="width:140px;height:140px;border:1px solid var(--border2);border-radius:6px;display:block;margin:0 auto">
+            <div style="text-align:left;margin-bottom:10px" id="cardHonContaBox"></div>
+            <img id="cardHonQr" src="" alt="QR Code Pix" style="width:140px;height:140px;border:1px solid var(--border2);border-radius:6px;display:block;margin:0 auto">
           </div>
         </div>
 
@@ -9113,8 +9113,26 @@ const LOGO_ESCRITORIO_B64_ = "iVBORw0KGgoAAAANSUhEUgAAA4QAAAGsCAYAAACFLmlJAAEAAE
 function docLogoHeaderHtml_() {
   return '<div class="doc-logo-header"><img src="data:image/png;base64,' + LOGO_ESCRITORIO_B64_ + '" alt="Adenilson Borges - Sociedade Individual de Advocacia"></div>';
 }
+function honPixContratoTexto_() {
+  var c = honContaGet('contrato');
+  return ' (Chave PIX - ' + (c.pixTipo || 'chave') + ': ' + (c.pix || '') + (c.banco ? '; ' + c.banco + ', agência ' + (c.agencia || '-') + ', conta ' + (c.conta || '-') : '') + ')';
+}
+function honDocTrocarConta() {
+  var sel = document.getElementById('docContaSel');
+  if (sel && sel.value) _honContaSel.contrato = sel.value;
+  document.querySelectorAll('#docBody .hon-pix-conta').forEach(function (el) { el.textContent = honPixContratoTexto_(); });
+}
 function abrirDoc(tipo, uid) {
   document.getElementById('docToolbarComExtra').style.display = 'none';
+  var _cw = document.getElementById('docContaWrap');
+  if (_cw) {
+    if (tipo === 'contrato') {
+      var _a = honContasLer();
+      if (!_honContaSel.contrato || !_a.some(function (x) { return x.id === _honContaSel.contrato; })) _honContaSel.contrato = _a[0].id;
+      document.getElementById('docContaSel').innerHTML = honContaOpcoes_(_honContaSel.contrato);
+      _cw.style.display = 'flex';
+    } else { _cw.style.display = 'none'; }
+  }
   const p = allProcessos.find(x => x._uid === parseInt(uid));
   if (!p) return;
 
@@ -9421,7 +9439,7 @@ function gerarContrato(p) {
     ${valEntrada
       ? `sendo <strong>${valEntrada}</strong> a título de entrada, a ser paga em ${dataEntrada}, e o saldo remanescente em <strong>${parcelas}</strong> parcela(s) de <strong>${valParcela}</strong>${parcelaUnica ? '' : ' cada'}, com vencimento ${vencTexto},`
       : `a ser pago em <strong>${parcelas}</strong> parcela(s) de <strong>${valParcela}</strong>${parcelaUnica ? '' : ' cada'}, com vencimento ${vencTexto},`}
-    por meio de <strong>${formaPag}</strong>${formaPag.toUpperCase().includes('PIX') ? ' (Chave PIX - CNPJ: 51.328.280/0001-00)' : ''}.
+    por meio de <strong>${formaPag}</strong>${formaPag.toUpperCase().includes('PIX') ? '<span class="hon-pix-conta">' + honPixContratoTexto_() + '</span>' : ''}.
   </p>
 
   ${solid ? `<p class="doc-texto">
@@ -9476,6 +9494,115 @@ function gerarContrato(p) {
 // de consumir um numero novo a cada clique.
 var _reciboNumeroAtual = null;
 
+
+// ---------- CONTAS PARA COBRANÇA DOS HONORÁRIOS (mais de uma conta) ----------
+// As contas ficam salvas neste navegador (localStorage). O padrão traz a conta Dock (CNPJ) e a
+// conta Itaú (Pix por e-mail). Cada operação (recibo, aviso de atraso, lembrete) escolhe a conta.
+var HON_CONTAS_KEY='eixo_hon_contas_v1';
+var HON_TITULAR='Adenilson Borges Sociedade Individual de Advocacia';
+var HON_CONTAS_PADRAO=[
+ {id:'dock',rotulo:'Dock (Pix CNPJ)',titular:HON_TITULAR,cnpj:'51.328.280/0001-00',banco:'301 - Dock IP S.A.',agencia:'0001',conta:'3111740-2',tipoConta:'Conta Corrente',pixTipo:'CNPJ',pix:'51.328.280/0001-00'},
+ {id:'itau',rotulo:'Itaú (Pix e-mail)',titular:HON_TITULAR,cnpj:'51.328.280/0001-00',banco:'341 - Itaú Unibanco',agencia:'8105',conta:'98957-1',tipoConta:'Conta Corrente',pixTipo:'E-mail',pix:'adeborges@gmail.com'}
+];
+var _honContaSel={recibo:null,card:null};
+function honContasLer(){
+  try{var a=JSON.parse(localStorage.getItem(HON_CONTAS_KEY)||'null');if(Array.isArray(a)&&a.length)return a;}catch(e){}
+  return JSON.parse(JSON.stringify(HON_CONTAS_PADRAO));
+}
+function honContasSalvar_(arr){try{localStorage.setItem(HON_CONTAS_KEY,JSON.stringify(arr));}catch(e){}}
+function honContaPorId(id){var a=honContasLer();for(var i=0;i<a.length;i++){if(a[i].id===id)return a[i];}return a[0];}
+function honContaGet(ctx){var id=_honContaSel[ctx];return honContaPorId(id);}
+function honPixChaveBruta_(c){
+  var k=String(c.pix||'').trim();
+  if(c.pixTipo==='CPF'||c.pixTipo==='CNPJ')return k.replace(/\D/g,'');
+  if(c.pixTipo==='Telefone'){var d=k.replace(/\D/g,'');return d.indexOf('55')===0&&d.length>11?'+'+d:'+55'+d;}
+  return k;
+}
+function honPixPayload(c){
+  function tlv(i,v){return i+('0'+v.length).slice(-2)+v;}
+  var nome='ADENILSON BORGES ADV',cidade='SAO PAULO';
+  var base=tlv('00','01')+tlv('26',tlv('00','BR.GOV.BCB.PIX')+tlv('01',honPixChaveBruta_(c)))+tlv('52','0000')+tlv('53','986')+tlv('58','BR')+tlv('59',nome)+tlv('60',cidade)+tlv('62',tlv('05','***'))+'6304';
+  var crc=0xFFFF;
+  for(var i=0;i<base.length;i++){crc^=base.charCodeAt(i)<<8;for(var j=0;j<8;j++){crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xFFFF;}}
+  return base+('000'+crc.toString(16).toUpperCase()).slice(-4);
+}
+function honQrUrl(c,tam){return 'https://api.qrserver.com/v1/create-qr-code/?size='+tam+'x'+tam+'&ecc=M&data='+encodeURIComponent(honPixPayload(c));}
+function honPixRotulo(c){return (c.pix||'')+(c.pixTipo?' ('+c.pixTipo+')':'');}
+function honContaLinhaBanco(c){return [c.banco,c.agencia?'Agência '+c.agencia:'',c.conta?((c.tipoConta||'Conta')+' '+c.conta):''].filter(Boolean).join(' | ');}
+function honContaOpcoes_(selId){
+  return honContasLer().map(function(c){return '<option value="'+honEsc_(c.id)+'"'+(c.id===selId?' selected':'')+'>'+honEsc_(c.rotulo||c.banco||c.id)+'</option>';}).join('');
+}
+function honEsc_(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function honReciboPrepararConta(){
+  var a=honContasLer();
+  if(!_honContaSel.recibo||!a.some(function(c){return c.id===_honContaSel.recibo;}))_honContaSel.recibo=a[0].id;
+  var sel=document.getElementById('recContaSel');if(sel){sel.innerHTML=honContaOpcoes_(_honContaSel.recibo);}
+  honReciboAplicarConta();
+}
+function honReciboAplicarConta(){
+  var sel=document.getElementById('recContaSel');if(sel&&sel.value)_honContaSel.recibo=sel.value;
+  var c=honContaGet('recibo');
+  var q=document.getElementById('recQrImg');if(q)q.src=honQrUrl(c,120);
+  var k=document.getElementById('recPixChave');if(k)k.textContent=c.pix||'';
+  var t=document.getElementById('recPixTipo');if(t)t.textContent=(c.pixTipo?c.pixTipo+' — ':'')+'Chave Pix';
+  var d=document.getElementById('recPixConta');if(d)d.textContent=honContaLinhaBanco(c);
+}
+window.honCardTrocarConta=function(){
+  var sel=document.getElementById('cardHonContaSel');if(sel&&sel.value)_honContaSel.card=sel.value;
+  if(window.honCardRender_)window.honCardRender_();
+};
+// ----- tela para cadastrar/editar as contas -----
+function honContasAbrir(){
+  var m=document.getElementById('modalHonContas');
+  if(!m){m=document.createElement('div');m.id='modalHonContas';
+    m.style.cssText='position:fixed;inset:0;z-index:2500;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px';
+    document.body.appendChild(m);}
+  m.innerHTML='<div style="background:var(--surface,#1b2535);color:var(--text,#e8edf5);border:1px solid var(--border2,#3a4658);border-radius:12px;max-width:640px;width:100%;padding:18px 20px;font-family:\'DM Sans\',sans-serif">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:16px;font-weight:700">🏦 Contas para cobrança dos clientes</div><button type="button" onclick="honContasFechar()" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer">✕</button></div>'
+    +'<div style="font-size:12px;color:var(--muted,#8fa0b8);margin-bottom:12px">Cadastre quantas contas quiser. Em cada recibo, aviso de atraso ou lembrete você escolhe qual delas aparece. As contas ficam salvas neste navegador.</div>'
+    +'<div id="honContasLista"></div>'
+    +'<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" onclick="honContasNova()" style="padding:7px 12px;border-radius:7px;border:1px solid var(--border2,#3a4658);background:transparent;color:inherit;cursor:pointer">➕ Adicionar conta</button><button type="button" onclick="honContasSalvarTela()" style="padding:7px 14px;border-radius:7px;border:none;background:#2e8b6a;color:#fff;font-weight:700;cursor:pointer">💾 Salvar contas</button></div>'
+    +'<div id="honContasMsg" style="font-size:12px;margin-top:8px"></div></div>';
+  m.style.display='flex';
+  honContasDesenhar_(honContasLer());
+}
+function honContasFechar(){var m=document.getElementById('modalHonContas');if(m)m.style.display='none';}
+function honContasDesenhar_(arr){
+  var campos=[['rotulo','Nome da conta (aparece na escolha)','full'],['titular','Favorecido / titular','full'],['cnpj','CNPJ do titular',''],['banco','Banco (código - nome)',''],['agencia','Agência',''],['conta','Conta (número-dígito)',''],['tipoConta','Tipo da conta',''],['pix','Chave Pix','']];
+  var h='';
+  arr.forEach(function(c,i){
+    h+='<div class="hc-box" data-id="'+honEsc_(c.id)+'" style="border:1px solid var(--border2,#3a4658);border-radius:10px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>Conta '+(i+1)+'</b>'+(arr.length>1?'<button type="button" onclick="honContasRemover('+i+')" style="background:none;border:none;color:#e05d5d;cursor:pointer;font-size:12px">Remover</button>':'')+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+    campos.forEach(function(f){
+      h+='<label style="font-size:11px;color:var(--muted,#8fa0b8);'+(f[2]==='full'?'grid-column:1/-1':'')+'">'+f[1]+'<input data-f="'+f[0]+'" value="'+honEsc_(c[f[0]])+'" style="display:block;width:100%;margin-top:2px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2,#3a4658);background:var(--bg,#111a27);color:var(--text,#e8edf5)"></label>';
+    });
+    h+='<label style="font-size:11px;color:var(--muted,#8fa0b8)">Tipo da chave Pix<select data-f="pixTipo" style="display:block;width:100%;margin-top:2px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2,#3a4658);background:var(--bg,#111a27);color:var(--text,#e8edf5)">'
+      +['CNPJ','CPF','E-mail','Telefone','Aleatória'].map(function(t){return '<option'+(c.pixTipo===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select></label></div></div>';
+  });
+  document.getElementById('honContasLista').innerHTML=h;
+}
+function honContasColetar_(){
+  var out=[];
+  document.querySelectorAll('#honContasLista .hc-box').forEach(function(b,i){
+    var c={id:b.getAttribute('data-id')||('c'+Date.now()+i)};
+    b.querySelectorAll('[data-f]').forEach(function(el){c[el.getAttribute('data-f')]=el.value.trim();});
+    out.push(c);
+  });
+  return out;
+}
+function honContasNova(){
+  var a=honContasColetar_();
+  a.push({id:'c'+Date.now(),rotulo:'Nova conta',titular:HON_TITULAR,cnpj:'51.328.280/0001-00',banco:'',agencia:'',conta:'',tipoConta:'Conta Corrente',pixTipo:'E-mail',pix:''});
+  honContasDesenhar_(a);
+}
+function honContasRemover(i){var a=honContasColetar_();if(a.length<2)return;a.splice(i,1);honContasDesenhar_(a);}
+function honContasSalvarTela(){
+  var a=honContasColetar_(),msg=document.getElementById('honContasMsg');
+  for(var i=0;i<a.length;i++){if(!a[i].rotulo||!a[i].pix){msg.style.color='#e05d5d';msg.textContent='Conta '+(i+1)+': preencha o nome da conta e a chave Pix.';return;}}
+  honContasSalvar_(a);
+  msg.style.color='#4caf7d';msg.textContent='✓ Contas salvas.';
+  var r=document.getElementById('recContaSel');if(r)honReciboPrepararConta();
+}
+
 function abrirRecibo(uid) {
   const hoje = new Date().toISOString().split('T')[0];
   document.getElementById('recDataEmissao').value = hoje;
@@ -9512,6 +9639,7 @@ function abrirRecibo(uid) {
   }
 
   calcTotal();
+  honReciboPrepararConta();
   document.getElementById('modalRecibo').classList.add('open');
 }
 
@@ -11340,18 +11468,39 @@ window.accAvisoAbrir = function (lancamentoId) {
   var l = (window.accLancamentos || []).find(function (x) { return String(x['ID']) === String(lancamentoId); });
   if (!l) { alert('Lançamento não encontrado.'); return; }
   _accAvisoLancamentoId = lancamentoId;
+  var _ca = honContasLer();
+  if (!_honContaSel.acordo || !_ca.some(function (x) { return x.id === _honContaSel.acordo; })) _honContaSel.acordo = _ca[0].id;
+  document.getElementById('accAvisoContaSel').innerHTML = honContaOpcoes_(_honContaSel.acordo);
   accAvisoRenderCard_();
   document.getElementById('modalAvisoAcc').classList.add('open');
+};
+function accAvisoDias_(dataBR) {
+  var m = String(dataBR || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/), d;
+  if (m) d = new Date(+m[3], +m[2] - 1, +m[1]);
+  else { var i = String(dataBR || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!i) return null; d = new Date(+i[1], +i[2] - 1, +i[3]); }
+  var h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
+  return Math.max(0, Math.round((h - d) / 86400000));
+}
+function accAvisoDiasTxt_(n) { return n + (n === 1 ? ' DIA' : ' DIAS') + ' EM ATRASO'; }
+window.accAvisoTrocarConta = function () {
+  var sel = document.getElementById('accAvisoContaSel');
+  if (sel && sel.value) _honContaSel.acordo = sel.value;
+  var box = document.getElementById('accAvisoMensagemBox');
+  var keep = box ? box.innerHTML : null;
+  accAvisoRenderCard_();
+  if (keep != null) { var nb = document.getElementById('accAvisoMensagemBox'); if (nb) nb.innerHTML = keep; }
 };
 function accAvisoRenderCard_() {
   var l = (window.accLancamentos || []).find(function (x) { return String(x['ID']) === String(_accAvisoLancamentoId); });
   var host = document.getElementById('accAvisoCard');
   if (!l || !host) return;
+  var conta = honContaGet('acordo');
+  var dias = accAvisoDias_(l['Data Prevista']);
   var c = (window.accContratos || []).find(function (x) { return String(x['ID']) === String(l['Contrato']); }) || {};
   var parte = c['Parte Contraria'] || 'Parte Contrária';
   var paragrafos = [
     'Prezado(a) ' + parte + ',',
-    'Verificamos que a parcela do acordo referente ao processo nº ' + (c['Nr Processo'] || '(sem número)') + ', com vencimento em ' + (l['Data Prevista'] || '—') + ', no valor de ' + accBRL(l['Valor Previsto']) + ', ainda não consta como paga em nossos registros.',
+    'Verificamos que a parcela do acordo referente ao processo nº ' + (c['Nr Processo'] || '(sem número)') + ', com vencimento em ' + (l['Data Prevista'] || '—') + ', no valor de ' + accBRL(l['Valor Previsto']) + (dias != null && dias > 0 ? ' (' + dias + (dias === 1 ? ' dia' : ' dias') + ' em atraso)' : '') + ', ainda não consta como paga em nossos registros.',
     'Solicitamos a regularização o quanto antes, sob pena de adoção das medidas cabíveis para a cobrança do valor em aberto.',
     'Caso o pagamento já tenha sido efetuado, favor desconsiderar este aviso e nos encaminhar o comprovante para conferência.'
   ];
@@ -11363,7 +11512,12 @@ function accAvisoRenderCard_() {
     + '<div class="parc-body">'
     + '<div class="parc-section"><div class="parc-section-label">Processo</div><div class="parc-processo-nome">' + accE(c['Cliente'] || '—') + '</div><div class="parc-processo-num">Processo nº ' + accE(c['Nr Processo'] || '(sem número)') + '</div></div>'
     + '<div class="parc-section"><div class="parc-section-label">Parte Contrária (devedor)</div><div class="parc-box">' + accE(parte) + (c['Telefone Parte Contraria'] ? '<br><span style="font-size:11.5px;color:var(--muted)">' + accE(c['Telefone Parte Contraria']) + '</span>' : '') + '</div></div>'
-    + '<div class="parc-section"><div class="parc-section-label">Parcela vencida</div><div class="parc-box">Venc. ' + accE(l['Data Prevista'] || '—') + ' — ' + accBRL(l['Valor Previsto']) + '</div></div>'
+    + '<div class="parc-section"><div class="parc-section-label">Parcela vencida</div><div class="parc-box">Venc. ' + accE(l['Data Prevista'] || '—') + ' — ' + accBRL(l['Valor Previsto']) + (dias != null && dias > 0 ? '<div style="display:inline-block;margin-top:8px;background:#c0392b;color:#fff;font-weight:800;letter-spacing:.6px;font-size:14px;padding:4px 12px;border-radius:6px">' + accAvisoDiasTxt_(dias) + '</div>' : '') + '</div></div>'
+    + '<div class="parc-section"><div class="parc-section-label">Dados para pagamento</div><div class="parc-box">'
+    + '<div>Favorecido: <strong>' + accE(conta.titular) + '</strong></div><div>CNPJ: <strong>' + accE(conta.cnpj) + '</strong></div>'
+    + '<div>Banco: <strong>' + accE(conta.banco) + '</strong> | Agência: <strong>' + accE(conta.agencia) + '</strong> | ' + accE(conta.tipoConta || 'Conta') + ': <strong>' + accE(conta.conta) + '</strong></div>'
+    + '<div>Chave Pix: <strong>' + accE(honPixRotulo(conta)) + '</strong></div>'
+    + '<img src="' + honQrUrl(conta, 130) + '" alt="QR Code Pix" style="width:130px;height:130px;margin-top:8px;border-radius:6px;display:block;background:#fff"></div></div>'
     + '<div class="parc-section"><div class="parc-section-label">Mensagem <span style="font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0">— clique no texto abaixo para editar antes de enviar</span></div><div class="parc-box" id="accAvisoMensagemBox" contenteditable="true" spellcheck="false" style="outline:none;cursor:text">' + corpoHtml + '</div></div>'
     + '</div>'
     + '<div class="parc-footer">Adenilson Borges Sociedade Individual de Advocacia — CNPJ 51.328.280/0001-00 — Resp.: Dr. Adenilson Borges da Silva — OAB/SP 335.600 — (11) 99931-3712 — ' + new Date().toLocaleDateString('pt-BR') + '</div>';
@@ -11375,6 +11529,11 @@ function accAvisoMontarTexto_() {
   var txt = '*AVISO DE COBRANÇA — PARCELA DE ACORDO*\n';
   txt += 'Adenilson Borges Sociedade Individual de Advocacia — CNPJ 51.328.280/0001-00\n\n';
   txt += corpo;
+  var _l = (window.accLancamentos || []).find(function (x) { return String(x['ID']) === String(_accAvisoLancamentoId); }) || {};
+  var _d = accAvisoDias_(_l['Data Prevista']);
+  var _c = honContaGet('acordo');
+  if (_d != null && _d > 0) txt += '\n\n*' + accAvisoDiasTxt_(_d) + '*';
+  txt += '\n\n*DADOS PARA PAGAMENTO*\nFavorecido: ' + _c.titular + '\nCNPJ: ' + _c.cnpj + '\nBanco: ' + _c.banco + ' | Agência: ' + _c.agencia + ' | ' + (_c.tipoConta || 'Conta') + ': ' + _c.conta + '\nChave Pix: ' + honPixRotulo(_c);
   txt += window.AVISO_GOLPE_TEXTO;
   txt += '\n\nAdenilson Borges Sociedade Individual de Advocacia\nCNPJ 51.328.280/0001-00 — Resp.: Dr. Adenilson Borges da Silva — OAB/SP 335.600\n(11) 99931-3712';
   return txt;
@@ -15212,7 +15371,19 @@ function honAtualizarEstadoFiltros_(){
 // quanto pelo ⚠️ de uma parcela vencida específica (usa o índice daquela parcela na lista de
 // parcelas em atraso montada em window._honAvisoParcelas[k]). Não manda nada sozinho — só
 // prepara o card, quem decide se envia (e como) é você.
-var CONTA_ESCRITORIO_HON={titular:'Adenilson Borges Sociedade Individual de Advocacia',cnpj:'51.328.280/0001-00',banco:'301 - Dock IP S.A.',agencia:'0001',conta:'3111740-2 (Conta Corrente)',pix:'51.328.280/0001-00 (CNPJ)'};
+// Conta usada no card/aviso: a escolhida no seletor do modal (ver honContasAbrir / honContaGet).
+function contaHonCard_(){var c=honContaGet('card');return {titular:c.titular||HON_TITULAR,cnpj:c.cnpj,banco:c.banco,agencia:c.agencia,conta:c.conta+(c.tipoConta?' ('+c.tipoConta+')':''),pix:honPixRotulo(c)};}
+function diasAtrasoTxt_(n){n=parseInt(n)||0;return n+(n===1?' DIA':' DIAS')+' EM ATRASO';}
+window.honCardRender_=function(){
+  var c=honContaGet('card');
+  var bx=document.getElementById('cardHonContaBox');
+  if(bx)bx.innerHTML='<div>Favorecido: <strong>'+honEsc_(c.titular)+'</strong></div><div>CNPJ: <strong>'+honEsc_(c.cnpj)+'</strong></div>'
+    +'<div>Banco: <strong>'+honEsc_(c.banco)+'</strong> &nbsp;|&nbsp; Agência: <strong>'+honEsc_(c.agencia)+'</strong> &nbsp;|&nbsp; '+honEsc_(c.tipoConta||'Conta')+': <strong>'+honEsc_(c.conta)+'</strong></div>'
+    +'<div>Chave Pix: <strong>'+honEsc_(honPixRotulo(c))+'</strong></div>';
+  var q=document.getElementById('cardHonQr');if(q)q.src=honQrUrl(c,140);
+  var modal=document.getElementById('modalCardHon');
+  if(modal&&modal.dataset.k)_cardHonImgCache_.preAquecer((modal.dataset.modo||'')+'|'+modal.dataset.k+'|'+modal.dataset.idx+'|'+c.id);
+};
 // Card de Honorários usando o padrão comum de compartilhamento (ShareKit).
 var _cardHonImgCache_=ShareKit.criarCache(gerarImagemCardHonFile);
 window.abrirCardHonorarios=function(k,idx,modo){
@@ -15250,17 +15421,20 @@ window.abrirCardHonorarios=function(k,idx,modo){
     totalParc+=pp.valor||0;
     return '<div class="atend-box destaque-cliente" style="margin-bottom:8px">'
      +'<div style="font-size:15px;font-weight:700;margin-bottom:4px">Parcela '+(pp.ref||'-')+'</div>'
-     +'<div style="font-size:12px;margin-bottom:6px">Vencimento: '+(pp.venc||'-')+' &nbsp;•&nbsp; vencida há '+(pp.diasAtraso||0)+'d</div>'
+     +'<div style="font-size:12px;margin-bottom:6px">Vencimento: '+(pp.venc||'-')+'</div>'
+     +'<div style="display:inline-block;background:#c0392b;color:#fff;font-weight:800;letter-spacing:.6px;font-size:14px;padding:4px 12px;border-radius:6px;margin-bottom:8px">'+diasAtrasoTxt_(pp.diasAtraso)+'</div>'
      +'<div style="font-size:19px;font-weight:700">'+fmr(pp.valor||0)+'</div>'
      +'</div>';
-   }).join('')+(lista.length>1?'<div style="text-align:right;font-size:13.5px;font-weight:700;margin-top:2px">Total em atraso: '+fmr(totalParc)+'</div>':'');
+   }).join('')+(lista.length>1?'<div style="text-align:right;font-size:13.5px;font-weight:700;margin-top:2px">Maior atraso: '+Math.max.apply(null,lista.map(function(x){return x.diasAtraso||0;}))+' dias &nbsp;•&nbsp; Total em atraso: '+fmr(totalParc)+'</div>':'');
   }
   document.getElementById('cardHonPreviewSub').textContent=(d.cliente||'')+' — pré-visualização';
+  (function(){var a=honContasLer();if(!_honContaSel.card||!a.some(function(x){return x.id===_honContaSel.card;}))_honContaSel.card=a[0].id;
+    var sel=document.getElementById('cardHonContaSel');if(sel)sel.innerHTML=honContaOpcoes_(_honContaSel.card);})();
   var secSenha=document.getElementById('cardHonSenhaSection');
   if(d.senhaCliente){secSenha.style.display='';document.getElementById('cardHonSenha').textContent=d.senhaCliente;}
   else{secSenha.style.display='none';}
   modal.classList.add('open');
-  _cardHonImgCache_.preAquecer(modo+'|'+k+'|'+idx);
+  window.honCardRender_();
 };
 function getCardHonImagemFile(){ return _cardHonImgCache_.obter(); }
 function gerarImagemCardHonFile(){
@@ -15285,9 +15459,9 @@ function montarTextoCardHon_(formatoWpp){
     var prim=String(d.cliente||'').trim().split(/\s+/)[0];prim=prim?(prim.charAt(0).toUpperCase()+prim.slice(1).toLowerCase()):'';
     var quando=pl.diasParaVencer===0?'vence '+b+'hoje'+b:(pl.diasParaVencer===1?'vence '+b+'amanhã'+b:'vence em '+b+pl.diasParaVencer+' dias'+b);
     var t='Olá'+(prim?', '+prim:'')+'! Tudo bem?\n\nPassando para lembrar que a parcela '+pl.ref+' dos honorários '+quando+', no dia '+b+pl.venc+b+'.\n\n';
-    t+=b+'Valor: '+fmr(pl.valor||0)+b+'\n'+b+'Chave Pix: '+CONTA_ESCRITORIO_HON.pix+b+'\nFavorecido: '+CONTA_ESCRITORIO_HON.titular+' (CNPJ '+CONTA_ESCRITORIO_HON.cnpj+')\n\n';
+    t+=b+'Valor: '+fmr(pl.valor||0)+b+'\n'+b+'Chave Pix: '+contaHonCard_().pix+b+'\nFavorecido: '+contaHonCard_().titular+' (CNPJ '+contaHonCard_().cnpj+')\n\n';
     t+='Depois do pagamento, se puder, me envie o comprovante por aqui. Qualquer dúvida, estou à disposição.\n\n';
-    t+=window.AVISO_GOLPE_TEXTO+'ADENILSON BORGES SOCIEDADE INDIVIDUAL DE ADVOCACIA\nCNPJ '+CONTA_ESCRITORIO_HON.cnpj+' - Resp.: Dr. Adenilson Borges da Silva - OAB/SP 335.600 - (11) 99931-3712';
+    t+=window.AVISO_GOLPE_TEXTO+'ADENILSON BORGES SOCIEDADE INDIVIDUAL DE ADVOCACIA\nCNPJ '+contaHonCard_().cnpj+' - Resp.: Dr. Adenilson Borges da Silva - OAB/SP 335.600 - (11) 99931-3712';
     return t;
    }
   }
@@ -15295,21 +15469,22 @@ function montarTextoCardHon_(formatoWpp){
   var txt=b+'AVISO DE HONORÁRIOS EM ABERTO'+b+'\n'+ib+'Adenilson Borges Sociedade Individual de Advocacia'+ib+'\n\n';
   txt+=b+'CLIENTE'+b+'\n'+(d.cliente||'')+'\n';
   if(d.proc)txt+='Processo: '+d.proc+'\n';
+  if(lista.length)txt+='\n'+b+'ATRASO: '+Math.max.apply(null,lista.map(function(x){return x.diasAtraso||0;}))+' dias'+b+'\n';
   txt+='\n'+b+(lista.length>1?('PARCELAS EM ABERTO ('+lista.length+')'):'PARCELA EM ABERTO')+b+'\n';
   var totalParc=0;
   lista.forEach(function(pp){
    totalParc+=pp.valor||0;
-   txt+='Parcela: '+(pp.ref||'-')+' | Vencimento: '+(pp.venc||'-')+' | vencida há '+(pp.diasAtraso||0)+'d | Valor: '+fmr(pp.valor||0)+'\n';
+   txt+='Parcela: '+(pp.ref||'-')+' | Vencimento: '+(pp.venc||'-')+' | '+b+diasAtrasoTxt_(pp.diasAtraso)+b+' | Valor: '+fmr(pp.valor||0)+'\n';
   });
   if(lista.length>1)txt+='Total em atraso: '+fmr(totalParc)+'\n';
   txt+='\n'+b+'DADOS PARA PAGAMENTO'+b+'\n';
-  txt+='Favorecido: '+CONTA_ESCRITORIO_HON.titular+'\nCNPJ: '+CONTA_ESCRITORIO_HON.cnpj+'\n';
-  txt+='Banco: '+CONTA_ESCRITORIO_HON.banco+' | Agência: '+CONTA_ESCRITORIO_HON.agencia+' | Conta: '+CONTA_ESCRITORIO_HON.conta+'\n';
-  txt+='Chave Pix: '+CONTA_ESCRITORIO_HON.pix+'\n';
+  txt+='Favorecido: '+contaHonCard_().titular+'\nCNPJ: '+contaHonCard_().cnpj+'\n';
+  txt+='Banco: '+contaHonCard_().banco+' | Agência: '+contaHonCard_().agencia+' | Conta: '+contaHonCard_().conta+'\n';
+  txt+='Chave Pix: '+contaHonCard_().pix+'\n';
   txt+='\nPoderia verificar a regularização assim que possível? Qualquer dúvida, estou à disposição.\n\n';
   if(d.senhaCliente)txt+=b+'CÓDIGO DE VERIFICAÇÃO'+b+' (confirma que este pedido é mesmo do escritório): '+d.senhaCliente+'\n';
   txt+=window.AVISO_GOLPE_TEXTO;
-  txt+='ADENILSON BORGES SOCIEDADE INDIVIDUAL DE ADVOCACIA\nCNPJ '+CONTA_ESCRITORIO_HON.cnpj+' - Resp.: Dr. Adenilson Borges da Silva - OAB/SP 335.600 - (11) 99931-3712';
+  txt+='ADENILSON BORGES SOCIEDADE INDIVIDUAL DE ADVOCACIA\nCNPJ '+contaHonCard_().cnpj+' - Resp.: Dr. Adenilson Borges da Silva - OAB/SP 335.600 - (11) 99931-3712';
   return txt;
 }
 window.enviarCardHonWppTexto=ShareKit.enviarWhatsapp(
@@ -18115,6 +18290,8 @@ window.cpRenderFixas=cpRenderFixas;
       <div class="parceiro-toolbar-title" style="color:var(--accent)">📢 Aviso de Cobrança — Acordo</div>
       <button class="btn-form-cancel" onclick="document.getElementById('modalAvisoAcc').classList.remove('open')">✕</button>
     </div>
+    <div class="entr-no-print" style="padding:12px 20px 0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">Conta para pagamento:
+      <select id="accAvisoContaSel" onchange="accAvisoTrocarConta()" style="max-width:240px;padding:5px 8px;border-radius:6px"></select></div>
     <div id="accAvisoCard" class="entr-no-print" style="padding:20px"></div>
     <div class="loc-cform-actions entr-no-print" style="padding:0 20px 20px;flex-wrap:wrap">
       <button class="btn-parc-wpp" onclick="accAvisoEnviarWhats()">📱 WhatsApp</button>
