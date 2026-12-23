@@ -16217,7 +16217,7 @@ function renderContas(){
   +'<div class="cp-field cp-full"><label>Descrição *</label><input id="cp-desc" placeholder="Ex.: Aluguel do escritório"></div>'
   +'<div class="cp-field"><label>Categoria (digite ou escolha)</label><input id="cp-cat" list="cpCatList" placeholder="Ex.: Empréstimos"><datalist id="cpCatList"><option>Aluguel</option><option>Aluguéis a Pagar</option><option>Condomínio/Taxa de Conservação</option><option>Energia Elétrica</option><option>Água/Saneamento</option><option>Telefone / Internet</option><option>Software/Assinaturas</option><option>Softwares/Sistemas/Assinaturas</option><option>Anuidade/OAB</option><option>Contador</option><option>Custas processuais</option><option>Impostos</option><option>Salários/Estagiário</option><option>Empréstimos</option><option>Empréstimos Bancários</option><option>Financiamentos</option><option>Consórcio</option><option>Cartão de Crédito</option><option>Seguros</option><option>Título de Capitalização</option><option>Educação</option><option>Saúde</option><option>Veículos/Combustível</option><option>Outros</option></datalist></div>'
   +'<div class="cp-field"><label>Fornecedor / Credor</label><input id="cp-forn"></div>'
-  +'<div class="cp-field"><label id="cp-valor-label">Valor (R$) *</label><input id="cp-valor" type="text" inputmode="decimal" placeholder="0,00"><span id="cp-livre-hint" style="display:none;font-size:10px;color:var(--muted);margin-top:2px">Saldo total que falta pagar — vai diminuindo a cada pagamento.</span></div>'
+  +'<div class="cp-field"><label id="cp-valor-label">Valor (R$) *</label><input id="cp-valor" type="text" inputmode="decimal" placeholder="0,00" oninput="cpNParcCalc(\'cp\')"><span id="cp-livre-hint" style="display:none;font-size:10px;color:var(--muted);margin-top:2px">Saldo total que falta pagar — vai diminuindo a cada pagamento.</span></div>'
   +'<div class="cp-field"><label>Vencimento *</label><input id="cp-venc" type="date"></div>'
   +'<div class="cp-field"><label>Recorrência</label><select id="cp-rec" onchange="cpToggleParc()"><option>Única</option><option>Mensal</option><option>Parcelada</option><option value="Livre">Saldo livre (pago aos poucos, sem regra)</option></select></div>'
   +'<div class="cp-field"><label>Forma de Pagamento</label><select id="cp-forma" onchange="cpTogglePix()"><option value="">Selecionar</option><option>Débito em conta</option><option>Débito Automático</option><option>Boleto</option><option>PIX</option><option>Depósito</option><option>Cartão de crédito</option><option>Dinheiro</option></select></div>'
@@ -16225,6 +16225,7 @@ function renderContas(){
   +'<div class="cp-field" id="cpPixField" style="display:none"><label>Chave PIX (de quem vai receber)</label><input id="cp-pix" placeholder="CPF/CNPJ, celular, e-mail ou chave aleatória"></div>'
   +'<div class="cp-field"><label>Cartão (se for no cartão)</label><select id="cp-cartao"><option value="">— (não é cartão)</option><option>Itaú Visa 2355</option><option>Itaú Mastercard 6669</option><option>Itaú Múltiplo Black 1261</option><option>Leroy Merlin Elo 6823</option><option>XP Visa 7503</option><option>Sicredi Mastercard 8727</option><option>Mercado Pago Visa 9390</option></select></div>'
   +'<div class="cp-field"><label>Tipo de conta</label><select id="cp-tipoConta"><option value="Pessoal">Pessoal</option><option value="Escritório">Escritório</option><option value="Locação">Locação (repasse)</option></select></div>'
+  +'<div class="cp-field" id="cpParc0" style="display:none"><label>Nº de parcelas</label><input id="cp-nparc" type="text" inputmode="numeric" placeholder="Ex.: 6" oninput="cpNParcCalc(\'cp\')"></div>'
   +'<div class="cp-field" id="cpParc1" style="display:none"><label>Valor total da dívida (R$)</label><input id="cp-totdiv" type="text" inputmode="decimal" placeholder="0,00"></div>'
   +'<div class="cp-field" id="cpParc2" style="display:none"><label>Saldo devedor atual (R$)</label><input id="cp-saldodiv" type="text" inputmode="decimal" placeholder="0,00"></div>'
   +'<div class="cp-field cp-full"><label>Observações</label><input id="cp-obs"></div>'
@@ -16309,7 +16310,7 @@ function renderContas(){
   }
   var recTxt='Única';
   if(recNorm(c['Recorrencia'])==='mensal')recTxt='🔁 Mensal';
-  else if(recNorm(c['Recorrencia'])==='parcelada')recTxt='📆 Parcelada'+(nbr(c['Saldo Devedor'])?' · saldo '+fmr(nbr(c['Saldo Devedor'])):'');
+  else if(recNorm(c['Recorrencia'])==='parcelada')recTxt='📆 Parcelada'+(cpParcLabel_(c)?' · '+cpParcLabel_(c):'')+(nbr(c['Saldo Devedor'])?' · saldo '+fmr(nbr(c['Saldo Devedor'])):'');
   var formaTxt=c['Forma Pagamento']?esc(c['Forma Pagamento'])+(c['Banco']?' · '+esc(c['Banco']):''):'-';
   if(isFaturaCartao&&c['Cartao'])formaTxt='🧾 '+esc(window.cpNomeCartao(c['Cartao']));
   // Forma de pagamento PIX ganha um botão pra ver (e copiar) a chave PIX sem precisar abrir editar
@@ -16475,7 +16476,7 @@ window.cpMigrarChaves=cpMigrarChaves;
 window.cpToggleParc=function(){
  var rec=document.getElementById('cp-rec').value;
  var p=rec==='Parcelada';
- ['cpParc1','cpParc2'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=p?'':'none';});
+ ['cpParc0','cpParc1','cpParc2'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=p?'':'none';});
  var livre=rec==='Livre';
  var hint=document.getElementById('cp-livre-hint');if(hint)hint.style.display=livre?'':'none';
  var lbl=document.getElementById('cp-valor-label');if(lbl)lbl.textContent=livre?'Valor total da dívida (R$) *':'Valor (R$) *';
@@ -16593,6 +16594,7 @@ window.cpEditar=function(id){
  var pixEl=document.getElementById('cp-pix');if(pixEl)pixEl.value=c['Chave Pix']||'';
  var tcEl=document.getElementById('cp-tipoConta');if(tcEl)tcEl.value=c['Tipo de Conta']||'Pessoal';
  var t1=document.getElementById('cp-totdiv');if(t1)t1.value=nbr(c['Valor Total Divida'])||'';
+ var np1=document.getElementById('cp-nparc');if(np1){var _tt=nbr(c['Valor Total Divida']),_vv=nbr(c['Valor']);np1.value=(_tt>0&&_vv>0)?String(Math.max(1,Math.round(_tt/_vv))):'';}
  var s1=document.getElementById('cp-saldodiv');if(s1)s1.value=nbr(c['Saldo Devedor'])||'';
  try{cpToggleParc();}catch(e){}
  try{cpTogglePix();}catch(e){}
@@ -16627,7 +16629,7 @@ window.cpLancar=async function(){
   // clique extra.
   setTimeout(function(){try{cpFecharForm();}catch(e){}},900);
   _cpEditId=null;var btn=document.getElementById('cpLancarBtn');if(btn)btn.textContent='💾 Lançar conta';
-  ['cp-desc','cp-forn','cp-valor','cp-venc','cp-obs','cp-totdiv','cp-saldodiv','cp-pix'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
+  ['cp-desc','cp-forn','cp-valor','cp-venc','cp-obs','cp-totdiv','cp-saldodiv','cp-pix','cp-nparc'].forEach(function(id){var e=document.getElementById(id);if(e)e.value='';});
   if(cartEl)cartEl.value='';
   var fx=document.getElementById('cp-forma');if(fx)fx.value='';
   var bx=document.getElementById('cp-banco');if(bx)bx.value='';
@@ -17092,7 +17094,7 @@ function cpRenderDrill(nome){
    else{vencSubDr='<div class="loc-atraso-ok">vence em '+diffDr+'d</div>';}
   }
   var descDr=esc(c['Descricao'])+(c['Categoria']?' <span class="loc-num">· '+esc(c['Categoria'])+'</span>':'')
-   +(recNorm(c['Recorrencia'])==='parcelada'?' <span class="loc-num">· 📆 parcelada'+(nbr(c['Saldo Devedor'])?' (saldo '+fmr(nbr(c['Saldo Devedor']))+')':'')+'</span>':'');
+   +(recNorm(c['Recorrencia'])==='parcelada'?' <span class="loc-num">· 📆 parcelada'+(cpParcLabel_(c)?' · '+cpParcLabel_(c):'')+(nbr(c['Saldo Devedor'])?' (saldo '+fmr(nbr(c['Saldo Devedor']))+')':'')+'</span>':'');
   var acoesDr='<button class="loc-send-btn" title="Editar" onclick="cpEditar(\''+esc(c['ID'])+'\');cpFecharDrill();">✎</button>'
    +(paga
      ?'<button class="loc-send-btn" title="Desfazer esse pagamento" onclick="cpEstornarDrill(\''+esc(c['ID'])+'\',\''+esc(nome)+'\')">↩</button>'
@@ -17115,10 +17117,11 @@ function cpRenderDrill(nome){
   +'<div class="cp-form" style="margin-bottom:16px">'
   +'<div class="cp-field cp-full"><label>Descrição da compra *</label><input id="cpd-desc" placeholder="Ex.: Compra supermercado"></div>'
   +'<div class="cp-field"><label>Categoria</label><input id="cpd-cat" placeholder="Ex.: Alimentação"></div>'
-  +'<div class="cp-field"><label>Valor (R$) *</label><input id="cpd-valor" type="text" inputmode="decimal" placeholder="0,00"></div>'
+  +'<div class="cp-field"><label>Valor (R$) *</label><input id="cpd-valor" type="text" inputmode="decimal" placeholder="0,00" oninput="cpNParcCalc(\'cpd\')"></div>'
   +'<div class="cp-field"><label>Vencimento *</label><input id="cpd-venc" type="date"></div>'
   +'<div class="cp-field"><label>Tipo</label><select id="cpd-rec" onchange="cpdToggleParc()"><option value="Única">À vista</option><option value="Parcelada">Parcelada</option><option value="Mensal">Mensal (recorrente)</option></select></div>'
   +'<div class="cp-field"><label>Tipo de conta</label><select id="cpd-tipoConta"><option value="Pessoal">Pessoal</option><option value="Escritório">Escritório</option><option value="Locação">Locação (repasse)</option></select></div>'
+  +'<div class="cp-field" id="cpdParc0" style="display:none"><label>Nº de parcelas</label><input id="cpd-nparc" type="text" inputmode="numeric" placeholder="Ex.: 6" oninput="cpNParcCalc(\'cpd\')"></div>'
   +'<div class="cp-field" id="cpdParc1" style="display:none"><label>Valor total da compra (R$)</label><input id="cpd-totdiv" type="text" inputmode="decimal" placeholder="0,00"></div>'
   +'<div class="cp-field" id="cpdParc2" style="display:none"><label>Saldo devedor atual (R$)</label><input id="cpd-saldodiv" type="text" inputmode="decimal" placeholder="0,00"></div>'
   +'<div class="cp-full" style="display:flex;justify-content:flex-end;gap:10px"><span id="cpdStatus" style="margin-right:auto;font-size:12px"></span><button class="cp-btn" onclick="cpLancarCompraCartao(\''+esc(nome)+'\')" style="background:var(--accent);color:#fff;font-weight:700;padding:9px 16px">💾 Lançar compra</button></div>'
@@ -17128,7 +17131,27 @@ function cpRenderDrill(nome){
  var vEl=document.getElementById('cpd-venc');
  if(vEl&&pv)vEl.value=pv.getFullYear()+'-'+('0'+(pv.getMonth()+1)).slice(-2)+'-'+('0'+pv.getDate()).slice(-2);
 }
-window.cpdToggleParc=function(){var p=document.getElementById('cpd-rec').value==='Parcelada';['cpdParc1','cpdParc2'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=p?'':'none';});};
+// Nº de parcelas -> calcula valor total (parcela x nº) e saldo devedor (= total). Nada novo é gravado
+// na planilha: o "parcela k/n" exibido nas listas é deduzido de Valor, Valor Total Divida e Saldo Devedor.
+window.cpNParcCalc=function(pref){
+ var nEl=document.getElementById(pref+'-nparc');if(!nEl)return;
+ var n=parseInt(String(nEl.value).replace(/\D/g,''))||0;
+ var v=numFlex(document.getElementById(pref+'-valor').value);
+ var tEl=document.getElementById(pref+'-totdiv'),sEl=document.getElementById(pref+'-saldodiv');
+ if(!n||!v||!tEl||!sEl)return;
+ var tot=Math.round(v*n*100)/100,txt=tot.toFixed(2).replace('.',',');
+ tEl.value=txt;sEl.value=txt;
+};
+function cpParcLabel_(c){
+ var v=nbr(c['Valor']),tot=nbr(c['Valor Total Divida']),sal=nbr(c['Saldo Devedor']);
+ if(!(v>0&&tot>0))return '';
+ var n=Math.max(1,Math.round(tot/v));
+ if(!(sal>0)&&String(c['Status']).toLowerCase()!=='paga')return n+' parcelas';
+ var k=Math.round((tot-sal)/v)+(String(c['Status']).toLowerCase()==='paga'?0:1);
+ k=Math.min(Math.max(k,1),n);
+ return 'parcela '+k+'/'+n;
+}
+window.cpdToggleParc=function(){var p=document.getElementById('cpd-rec').value==='Parcelada';['cpdParc0','cpdParc1','cpdParc2'].forEach(function(i){var e=document.getElementById(i);if(e)e.style.display=p?'':'none';});};
 window.cpLancarCompraCartao=async function(nome){
  var d=document.getElementById('cpd-desc').value.trim();
  var v=numFlex(document.getElementById('cpd-valor').value);
@@ -17391,6 +17414,7 @@ window.cpRenderFixas=cpRenderFixas;
       <button class="loc-btn" id="btnLocContratos" onclick="locToggleContratos()">📋 Contratos</button>
       <button class="loc-btn" onclick="locReajusteAbrir()" title="Contratos com reajuste anual vencido ou próximo, com simulação antes de aplicar">📈 Reajustes</button>
       <button class="loc-btn" onclick="locCorrigirAlugueisAbrir()" title="Encontra meses ainda pendentes (não recebidos) cujo aluguel lançado está desatualizado em relação ao cadastro do contrato, e corrige em lote">🔧 Corrigir aluguéis</button>
+      <button class="loc-btn" onclick="vstAbrir()" title="Vistoria inicial ou final do imóvel, entrega/devolução de chaves, assinatura na tela e recibo para o WhatsApp">🔑 Vistoria</button>
       <button class="loc-btn" onclick="rescisaoAbrir()" title="Cálculo de rescisão contratual — multa proporcional, aluguel/encargos em aberto, IPTU e garantias">📤 Rescisão</button>
       <div class="loc-dropdown-wrap" style="position:relative;display:inline-block">
         <button class="loc-btn" id="btnLocMenuRelatorios" onclick="locToggleMenu(event,'locMenuRelatorios')">📊 Relatórios ▾</button>
@@ -19179,6 +19203,71 @@ window.cpRenderFixas=cpRenderFixas;
   </div>
 </div>
 
+<div class="modal-repasse-overlay" id="modalVistoria">
+  <div class="repasse-wrap" style="width:min(1000px,100vw);max-width:1000px">
+    <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
+      <div class="parceiro-toolbar-title" style="color:var(--accent)">🔑 Vistoria e entrega de chaves</div>
+      <button class="btn-form-cancel" onclick="document.getElementById('modalVistoria').classList.remove('open')">✕</button>
+    </div>
+    <div id="vstBody" style="padding:14px 16px;max-height:88vh;overflow-y:auto">
+      <div id="vstFormView">
+        <div class="loc-cform">
+          <div class="loc-cfield full"><label>Contrato / imóvel</label><select class="loc-cinput" id="vst-contrato" onchange="vstEscolher()"></select></div>
+          <div class="loc-cfield full"><div id="vst-info" style="font-size:12px;color:var(--muted)"></div></div>
+          <div class="loc-cfield full"><label>Tipo de vistoria</label><select class="loc-cinput" id="vst-tipo">
+            <option value="inicial">Inicial — entrega das chaves ao locatário</option>
+            <option value="final">Final — devolução das chaves pelo locatário</option></select></div>
+          <div class="loc-cfield half"><label>Data</label><input class="loc-cinput" id="vst-data" type="date"></div>
+          <div class="loc-cfield half"><label>Hora</label><input class="loc-cinput" id="vst-hora" type="time"></div>
+        </div>
+        <div class="loc-section-title">Quem recebe / devolve as chaves</div>
+        <div class="loc-cform">
+          <div class="loc-cfield half"><label>Nome</label><input class="loc-cinput" id="vst-pes-nome"></div>
+          <div class="loc-cfield half"><label>CPF / CNPJ</label><input class="loc-cinput" id="vst-pes-doc"></div>
+          <div class="loc-cfield full"><label>Qualidade</label><select class="loc-cinput" id="vst-qual"><option>Locatário</option><option>Representante do locatário</option><option>Procurador do locatário</option></select></div>
+          <div class="loc-cfield half"><label>Administrador (quem entrega/recebe pelo imóvel)</label><input class="loc-cinput" id="vst-adm-nome"></div>
+          <div class="loc-cfield half"><label>Documento / registro</label><input class="loc-cinput" id="vst-adm-doc"></div>
+        </div>
+        <div class="loc-section-title">Cômodos</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Avalie cada item (Bom, Regular, Ruim ou N/A). Descreva o problema quando for Regular ou Ruim e fotografe o que for relevante.</div>
+        <div id="vst-comodos"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px"><select class="loc-cinput" id="vst-add-sel" style="max-width:260px"></select><button type="button" class="loc-btn" onclick="vstAddComodo()">➕ Adicionar cômodo</button></div>
+        <div class="loc-section-title">Áreas gerais e estrutura</div>
+        <div id="vst-gerais"></div>
+        <div class="loc-section-title" style="margin-top:14px">Chaves e acessórios</div>
+        <div id="vst-chaves"></div>
+        <button type="button" class="loc-btn" style="margin:6px 0 12px" onclick="vstAddChave()">➕ Adicionar chave / acessório</button>
+        <div class="loc-section-title">Leitura dos medidores</div>
+        <div class="loc-cform">
+          <div class="loc-cfield third"><label>Luz</label><input class="loc-cinput" id="vst-med-luz" inputmode="decimal"></div>
+          <div class="loc-cfield third"><label>Água</label><input class="loc-cinput" id="vst-med-agua" inputmode="decimal"></div>
+          <div class="loc-cfield third"><label>Gás</label><input class="loc-cinput" id="vst-med-gas" inputmode="decimal"></div>
+        </div>
+        <div class="loc-section-title">Observações gerais</div>
+        <textarea class="loc-cinput" id="vst-obs" rows="3" style="width:100%" placeholder="Pendências, itens não vistoriados, combinados…" oninput="vstSet('x',0,'obs',this.value)"></textarea>
+        <div class="loc-section-title" style="margin-top:14px">Assinaturas na tela</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Passe o aparelho ao locatário (ou representante) e peça que assine com o dedo no quadro abaixo.</div>
+        <div class="vst-sigbox"><div class="vst-sigbox-t">Locatário / representante</div><div class="vst-sigbox-c"><canvas id="vst-sig-pes"></canvas></div><button type="button" class="loc-btn" onclick="vstSigLimpar('vst-sig-pes','sigPes')">Limpar</button></div>
+        <div class="vst-sigbox"><div class="vst-sigbox-t">Administrador do imóvel</div><div class="vst-sigbox-c"><canvas id="vst-sig-adm"></canvas></div><button type="button" class="loc-btn" onclick="vstSigLimpar('vst-sig-adm','sigAdm')">Limpar</button></div>
+        <button type="button" class="loc-btn primary" style="width:100%;padding:14px;font-size:15px;margin-top:14px" onclick="vstGerar()">Gerar recibo e laudo →</button>
+      </div>
+      <div id="vstResultView" class="loc-hidden">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn-recibo-print" onclick="vstImprimir()">🖨 Imprimir / PDF</button>
+          <button class="btn-recibo-print" id="vstBtnRec" onclick="vstEnviarRecibo()">📱 Enviar recibo (imagem)</button>
+          <button class="btn-recibo-print" id="vstBtnLaudo" onclick="vstEnviarLaudo()">📱 Enviar recibo + laudo com fotos</button>
+          <button class="btn-recibo-print" id="vstBtnSalvar" onclick="vstSalvarImagens()">💾 Salvar imagens</button>
+          <button class="btn-recibo-print" onclick="vstEnviarWpp()">💬 WhatsApp (texto)</button>
+          <button class="btn-recibo-print" onclick="vstEditar()">← Editar</button>
+        </div>
+        <div id="vstStatus" style="min-height:18px;margin-bottom:8px"></div>
+        <div class="loc-note" style="margin-bottom:10px">No celular, o botão de imagem abre o compartilhamento (WhatsApp). No computador, use "Salvar imagens" ou o PDF e anexe no WhatsApp Web.</div>
+        <div style="overflow-x:auto"><div id="vst-doc"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal-repasse-overlay" id="modalDepRepasse">
   <div class="repasse-wrap" style="width:min(720px,96vw);max-width:720px">
     <div class="parceiro-toolbar" style="border-bottom:1px solid var(--border2)">
@@ -20005,6 +20094,72 @@ window.cpRenderFixas=cpRenderFixas;
   .dm-page:last-child { break-after:auto; page-break-after:auto; border-bottom:0; margin-bottom:0; }
   .dm-mini { display:flex; justify-content:space-between; gap:10px; font-size:8.5pt; color:#6b7385; border-bottom:2px solid #14213d; padding-bottom:6px; margin-bottom:6px; }
   @media print { .dm-page { border-bottom:0 !important; margin-bottom:0 !important; padding-bottom:0 !important; } }
+
+  .vst-sigbox { border:1px solid var(--border2); border-radius:10px; padding:10px; margin-bottom:10px; }
+  .vst-sigbox-t { font-size:12px; font-weight:700; margin-bottom:6px; }
+  .vst-sigbox-c { background:#fff; border:1px dashed #999; border-radius:8px; margin-bottom:6px; }
+  .vst-sigbox-c canvas { display:block; touch-action:none; width:100%; }
+  .vst-card { border:1px solid var(--border2); border-radius:10px; padding:10px; margin-bottom:10px; }
+  .vst-card-h { display:flex; gap:6px; margin-bottom:8px; }
+  .vst-nome { font-weight:700; }
+  .vst-x { background:rgba(224,93,93,.9); color:#fff; border:none; border-radius:6px; padding:2px 8px; cursor:pointer; font-size:12px; }
+  .vst-x-r { align-self:center; }
+  .vst-it { display:grid; grid-template-columns:minmax(120px,1fr) 2fr; gap:6px; align-items:center; padding:5px 0; border-bottom:1px solid var(--border2); }
+  .vst-it-n { font-size:12.5px; }
+  .vst-it-c { display:flex; gap:6px; }
+  .vst-it-c select { min-width:92px; padding:6px; border-radius:6px; font-weight:700; }
+  .vst-it-o { flex:1; min-width:0; }
+  @media (max-width:640px){ .vst-it { grid-template-columns:1fr; } }
+  .vst-chv { display:flex; gap:6px; margin-bottom:6px; }
+  .vst-chv .vst-q { max-width:80px; }
+  .vst-fotos { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; align-items:center; }
+  .vst-foto { position:relative; width:84px; height:84px; }
+  .vst-foto img { width:100%; height:100%; object-fit:cover; border-radius:8px; }
+  .vst-foto .vst-x { position:absolute; top:3px; right:3px; }
+  .vst-foto-add { cursor:pointer; }
+  .vst-est { display:inline-block; font-size:10pt; font-weight:700; border-radius:6px; padding:2px 8px; }
+  .vst-est.e-Bom { background:#e3f5ec; color:#17724a; } .vst-est.e-Regular { background:#fff2d6; color:#8a5a00; }
+  .vst-est.e-Ruim { background:#fde1e1; color:#a12a2a; } .vst-est.e-NA { background:#eceff4; color:#5b6577; }
+  select.vst-est { border:1px solid rgba(0,0,0,.15); }
+  .vst-doc { font-family:'Segoe UI',-apple-system,Roboto,Arial,sans-serif; color:#14213d; font-size:10pt; line-height:1.35; }
+  .vst-page { width:794px; max-width:none; box-sizing:border-box; background:#fff; padding:36px 42px 30px; margin:0 auto 18px; border:1px solid #d5dbe8; position:relative; }
+  .vst-page * { box-sizing:border-box; }
+  .vst-top { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; padding-bottom:10px; border-bottom:2px solid #14213d; margin-bottom:14px; }
+  .vst-brandbox { display:flex; align-items:center; gap:12px; } .vst-logo { width:50px; border-radius:6px; }
+  .vst-brand { font-size:15pt; font-weight:700; } .vst-brand-sub { font-size:9pt; color:#6b7385; }
+  .vst-top-r { text-align:right; } .vst-kicker { font-size:9pt; text-transform:uppercase; letter-spacing:1.5px; color:#A8875A; font-weight:700; } .vst-ref { font-size:8.5pt; color:#6b7385; }
+  .vst-hero { background:linear-gradient(135deg,#14213d,#23375f); color:#fff; border-radius:12px; padding:16px 20px; margin-bottom:14px; }
+  .vst-hero-t { font-size:9pt; letter-spacing:1.5px; text-transform:uppercase; color:#e6cf9f; font-weight:600; } .vst-hero-s { font-size:14pt; font-weight:700; margin-top:2px; }
+  .vst-dados { width:100%; border-collapse:collapse; margin-bottom:6px; } .vst-dados td { padding:5px 8px; border-bottom:1px solid #e3e7ef; vertical-align:top; } .vst-dados td:first-child { width:30%; color:#6b7385; font-size:9pt; text-transform:uppercase; letter-spacing:.5px; }
+  .vst-sec { font-size:9pt; text-transform:uppercase; letter-spacing:1.4px; color:#A8875A; font-weight:700; margin:14px 0 6px; padding-bottom:3px; border-bottom:1px solid #e3e7ef; }
+  .vst-tab { width:100%; border-collapse:collapse; } .vst-tab td { padding:4px 8px; border-bottom:1px solid #eef1f6; vertical-align:top; }
+  .vst-td-e { width:90px; white-space:nowrap; text-align:center; } .vst-td-o { color:#4a5468; font-size:9.5pt; }
+  .vst-resumo { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .vst-fotos-n { font-size:9pt; color:#6b7385; }
+  .vst-ress { margin-top:8px; font-size:9.5pt; } .vst-ress ul { margin:4px 0 0 18px; padding:0; }
+  .vst-decl { text-align:justify; margin:12px 0; }
+  .vst-sigs { display:flex; gap:24px; margin-top:14px; break-inside:avoid; } .vst-sig { flex:1; text-align:center; }
+  .vst-sig-img { height:78px; display:flex; align-items:flex-end; justify-content:center; } .vst-sig-img img { max-height:76px; max-width:100%; }
+  .vst-sig-l { border-top:1px solid #14213d; margin:2px 0 4px; } .vst-sig-n { font-weight:700; } .vst-sig-s { font-size:8.5pt; color:#6b7385; } .vst-sig-ok { color:#1b8a5a; }
+  .vst-selo { margin-top:12px; border:1.5px solid #14213d; border-radius:10px; padding:9px 12px; font-size:8.5pt; color:#4a5468; break-inside:avoid; }
+  .vst-hash { font-family:Consolas,'Courier New',monospace; font-weight:700; color:#14213d; font-size:9.5pt; margin-top:4px; }
+  .vst-mini { display:flex; justify-content:space-between; gap:10px; font-size:8.5pt; color:#6b7385; border-bottom:2px solid #14213d; padding-bottom:5px; margin-bottom:6px; }
+  .vst-sec-l { margin-top:4px; }
+  .vst-bl { margin-bottom:14px; break-inside:avoid; } .vst-bl-t { font-size:11.5pt; font-weight:700; margin-bottom:4px; color:#14213d; } .vst-bl-o { font-size:9.5pt; margin-top:4px; }
+  .vst-gal { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; } .vst-gal img { width:100%; height:150px; object-fit:cover; border-radius:6px; }
+  .vst-foot { margin-top:18px; padding-top:6px; border-top:1px solid #e3e7ef; font-size:7.5pt; color:#8a92a3; display:flex; justify-content:space-between; gap:10px; } .vst-pgn { white-space:nowrap; }
+  @page vstprint { size:A4; margin:12mm 14mm; background:#fff; @top-right { content:none; } @bottom-center { content:none; } @bottom-right { content:none; } }
+  @page vstprint:first { @top-right { content:none; } @bottom-center { content:none; } @bottom-right { content:none; } }
+  body.printing-vistoria > *:not(#vstPrintDoc) { display:none !important; }
+  body.printing-vistoria #vstPrintDoc { display:block !important; position:static !important; background:#fff !important; color:#000 !important; page:vstprint; }
+  body.printing-vistoria html, body.printing-vistoria body { background:#fff !important; margin:0 !important; }
+  body.printing-vistoria .vst-page { width:auto; border:0; margin:0; padding:0; break-after:page; page-break-after:always; min-height:auto; }
+  body.printing-vistoria .vst-page:last-child { break-after:auto; page-break-after:auto; }
+  body.printing-vistoria .vst-doc { font-size:9.5pt; }
+  body.printing-vistoria .vst-hero { padding:10px 16px; margin-bottom:10px; }
+  body.printing-vistoria .vst-sec { margin:10px 0 5px; }
+  body.printing-vistoria .vst-sig-img { height:64px; }
+  body.printing-vistoria .vst-doc * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #vstPrintDoc { display:none; }
   .dm-grid .dm-card { margin-bottom:0; }
   .dm-lbl { font-size:8.5pt; text-transform:uppercase; letter-spacing:.8px; color:#6b7385; font-weight:600; }
   .dm-val { font-size:12pt; font-weight:700; color:#14213d; margin-top:2px; }
@@ -25051,6 +25206,258 @@ window.cpRenderFixas=cpRenderFixas;
     });
     return lst;
   }
+  // ---------- VISTORIA E ENTREGA DE CHAVES (inicial / final) ----------
+  // Tudo fica em memória durante o uso (nada é gravado na planilha): preenche no imóvel, colhe a
+  // assinatura na tela, gera o recibo + laudo com fotos (PDF ou imagens para o WhatsApp).
+  var VST_ITENS_COMODO=['Paredes e pintura','Piso e rodapés','Teto / forro','Portas e fechaduras','Janelas e vidros','Parte elétrica (tomadas, interruptores, luminárias)','Parte hidráulica (torneiras, ralos, descargas)'];
+  var VST_ITENS_GERAIS=['Telhado, cobertura e calhas','Quadro de luz e instalação elétrica geral','Instalação hidráulica geral (caixa d\'água, registros, bomba)','Fachada, muros, portão e interfone','Área externa, garagem e quintal'];
+  var VST_COMODOS_PADRAO=['Sala','Cozinha','Quarto 1','Banheiro','Área de serviço'];
+  var VST_COMODOS_OPC=['Quarto 2','Quarto 3','Suíte','Banheiro social','Lavabo','Varanda / sacada','Escritório','Sala de jantar','Copa','Garagem','Quintal / jardim','Loja / salão','Sala comercial','Depósito'];
+  var VST_ESTADOS=['Bom','Regular','Ruim','N/A'];
+  var vst=null,_vstFiles=null,_vstCtx=null;
+  function vstItens_(lista){return lista.map(function(n){return {n:n,e:'Bom',o:''};});}
+  function vstComodo_(nome){return {nome:nome,itens:vstItens_(VST_ITENS_COMODO),obs:'',fotos:[]};}
+  function vstNovo_(){return {tipo:'inicial',contrato:'',comodos:VST_COMODOS_PADRAO.map(vstComodo_),gerais:vstItens_(VST_ITENS_GERAIS),fotosGerais:[],
+    chaves:[{d:'Chave da porta principal',q:'1'},{d:'Chave do portão',q:''},{d:'Controle remoto / tag',q:''}],med:{luz:'',agua:'',gas:''},obs:'',sigPes:'',sigPesT:'',sigAdm:'',sigAdmT:''};}
+  function vstAgoraBR_(){var d=new Date();return locDataBRfromDate_(d)+' às '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function vstEstCls_(e){return 'vst-est e-'+String(e).replace('/','');}
+  function vstItensHtml_(itens,sc,ci){
+    return itens.map(function(it,i){
+      return '<div class="vst-it"><div class="vst-it-n">'+E(it.n)+'</div><div class="vst-it-c"><select class="'+vstEstCls_(it.e)+'" onchange="vstItem(\''+sc+'\','+ci+','+i+',\'e\',this.value);this.className=\''+'vst-est e-\'+this.value.replace(\'/\',\'\')">'
+        +VST_ESTADOS.map(function(s){return '<option'+(s===it.e?' selected':'')+'>'+s+'</option>';}).join('')+'</select>'
+        +'<input class="loc-cinput vst-it-o" placeholder="Observação (descreva se Regular ou Ruim)" value="'+E(it.o)+'" oninput="vstItem(\''+sc+'\','+ci+','+i+',\'o\',this.value)"></div></div>';
+    }).join('');
+  }
+  function vstFotosHtml_(fotos,sc,ci){
+    return '<div class="vst-fotos">'+fotos.map(function(f,i){return '<div class="vst-foto"><img src="'+f+'"><button type="button" class="vst-x" onclick="vstRemFoto(\''+sc+'\','+ci+','+i+')">✕</button></div>';}).join('')
+      +'<label class="loc-btn vst-foto-add">📷 Adicionar fotos<input type="file" accept="image/*" multiple hidden onchange="vstAddFotos(this,\''+sc+'\','+ci+')"></label></div>';
+  }
+  function vstRenderComodos_(){
+    var h='';
+    vst.comodos.forEach(function(c,ci){
+      h+='<div class="vst-card"><div class="vst-card-h"><input class="loc-cinput vst-nome" value="'+E(c.nome)+'" oninput="vstSet(\'c\','+ci+',\'nome\',this.value)"><button type="button" class="vst-x vst-x-r" title="Remover cômodo" onclick="vstRemComodo('+ci+')">✕</button></div>'
+        +vstItensHtml_(c.itens,'c',ci)
+        +'<input class="loc-cinput" style="margin-top:8px" placeholder="Observações do cômodo" value="'+E(c.obs)+'" oninput="vstSet(\'c\','+ci+',\'obs\',this.value)">'
+        +vstFotosHtml_(c.fotos,'c',ci)+'</div>';
+    });
+    document.getElementById('vst-comodos').innerHTML=h;
+  }
+  function vstRenderGerais_(){
+    document.getElementById('vst-gerais').innerHTML='<div class="vst-card">'+vstItensHtml_(vst.gerais,'g',0)+vstFotosHtml_(vst.fotosGerais,'g',0)+'</div>';
+  }
+  function vstRenderChaves_(){
+    document.getElementById('vst-chaves').innerHTML=vst.chaves.map(function(k,i){
+      return '<div class="vst-chv"><input class="loc-cinput" placeholder="Descrição (ex.: chave da porta principal)" value="'+E(k.d)+'" oninput="vstChave('+i+',\'d\',this.value)"><input class="loc-cinput vst-q" inputmode="numeric" placeholder="Qtd" value="'+E(k.q)+'" oninput="vstChave('+i+',\'q\',this.value)"><button type="button" class="vst-x vst-x-r" onclick="vstRemChave('+i+')">✕</button></div>';
+    }).join('');
+  }
+  window.vstEstado=function(){return vst;};
+  window.vstSet=function(sc,ci,campo,v){if(sc==='c')vst.comodos[ci][campo]=v;else vst[campo]=v;};
+  window.vstItem=function(sc,ci,i,campo,v){var arr=sc==='c'?vst.comodos[ci].itens:vst.gerais;arr[i][campo]=v;};
+  window.vstChave=function(i,campo,v){vst.chaves[i][campo]=v;};
+  window.vstRemChave=function(i){vst.chaves.splice(i,1);vstRenderChaves_();};
+  window.vstAddChave=function(){vst.chaves.push({d:'',q:''});vstRenderChaves_();};
+  window.vstRemComodo=function(ci){if(!confirm('Remover o cômodo "'+vst.comodos[ci].nome+'" e suas fotos?'))return;vst.comodos.splice(ci,1);vstRenderComodos_();};
+  window.vstAddComodo=function(){
+    var sel=document.getElementById('vst-add-sel'),nome=sel.value==='__outro'?(prompt('Nome do cômodo:')||''):sel.value;
+    nome=String(nome).trim();if(!nome)return;
+    vst.comodos.push(vstComodo_(nome));vstRenderComodos_();
+  };
+  window.vstRemFoto=function(sc,ci,i){(sc==='c'?vst.comodos[ci].fotos:vst.fotosGerais).splice(i,1);if(sc==='c')vstRenderComodos_();else vstRenderGerais_();};
+  function vstComprimir_(file){
+    return new Promise(function(res,rej){
+      var r=new FileReader();
+      r.onload=function(){var im=new Image();im.onload=function(){
+        var m=1100,k=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+        cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);
+        cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL('image/jpeg',0.72));};
+        im.onerror=rej;im.src=r.result;};
+      r.onerror=rej;r.readAsDataURL(file);
+    });
+  }
+  window.vstAddFotos=function(inp,sc,ci){
+    var files=Array.prototype.slice.call(inp.files||[]);inp.value='';
+    var alvo=sc==='c'?vst.comodos[ci].fotos:vst.fotosGerais;
+    files.reduce(function(p,f){return p.then(function(){return vstComprimir_(f).then(function(d){alvo.push(d);}).catch(function(){});});},Promise.resolve())
+      .then(function(){if(sc==='c')vstRenderComodos_();else vstRenderGerais_();});
+  };
+  // ----- assinatura na tela -----
+  function vstSigInit_(id,key){
+    var cv=document.getElementById(id);if(!cv)return;
+    var dpr=Math.max(1,window.devicePixelRatio||1),w=Math.max(260,cv.parentNode.clientWidth||320),H=150;
+    cv.width=w*dpr;cv.height=H*dpr;cv.style.width='100%';cv.style.height=H+'px';
+    var ctx=cv.getContext('2d');ctx.scale(dpr,dpr);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,H);
+    ctx.lineWidth=2.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';ctx.fillStyle='#111';
+    if(vst[key]){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,w,H);};im.src=vst[key];}
+    var on=false,last=null;
+    function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*(w/r.width),y:(e.clientY-r.top)*(H/r.height)};}
+    cv.onpointerdown=function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(x){}on=true;last=pos(e);ctx.beginPath();ctx.arc(last.x,last.y,1.1,0,6.3);ctx.fill();};
+    cv.onpointermove=function(e){if(!on)return;e.preventDefault();var p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;};
+    function fim(){if(!on)return;on=false;vst[key]=cv.toDataURL('image/png');vst[key+'T']=vstAgoraBR_();}
+    cv.onpointerup=fim;cv.onpointercancel=fim;
+  }
+  window.vstSigLimpar=function(id,key){vst[key]='';vst[key+'T']='';vstSigInit_(id,key);};
+  // ----- abertura / contrato -----
+  window.vstAbrir=function(){
+    vst=vstNovo_();_vstFiles=null;
+    var sel=document.getElementById('vst-contrato');
+    var lista=DATA.contratos.slice().sort(function(a,b){return String(a.end||'').localeCompare(String(b.end||''),'pt-BR',{sensitivity:'base'});});
+    sel.innerHTML='<option value="">— selecione o contrato de locação —</option>'+lista.map(function(c){return '<option value="'+E(c.contrato)+'">'+E(c.contrato)+' — '+E(c.end||'')+' ('+E(c.locatario||'')+')</option>';}).join('');
+    document.getElementById('vst-tipo').value='inicial';
+    var h=new Date();document.getElementById('vst-data').value=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2)+'-'+('0'+h.getDate()).slice(-2);
+    document.getElementById('vst-hora').value=('0'+h.getHours()).slice(-2)+':'+('0'+h.getMinutes()).slice(-2);
+    ['vst-pes-nome','vst-pes-doc','vst-med-luz','vst-med-agua','vst-med-gas','vst-obs'].forEach(function(i){document.getElementById(i).value='';});
+    document.getElementById('vst-qual').value='Locatário';
+    document.getElementById('vst-adm-nome').value='Adenilson Borges da Silva';
+    document.getElementById('vst-adm-doc').value='CRECI 79505-F';
+    document.getElementById('vst-info').textContent='';
+    document.getElementById('vst-add-sel').innerHTML=VST_COMODOS_OPC.map(function(n){return '<option>'+E(n)+'</option>';}).join('')+'<option value="__outro">Outro (digitar o nome)…</option>';
+    vstRenderComodos_();vstRenderGerais_();vstRenderChaves_();
+    document.getElementById('vstFormView').classList.remove('loc-hidden');
+    document.getElementById('vstResultView').classList.add('loc-hidden');
+    document.getElementById('modalVistoria').classList.add('open');
+    setTimeout(function(){vstSigInit_('vst-sig-pes','sigPes');vstSigInit_('vst-sig-adm','sigAdm');},120);
+  };
+  window.vstEscolher=function(){
+    var cod=document.getElementById('vst-contrato').value;
+    var c=contratosById[cod]||DATA.contratos.filter(function(x){return x.contrato===cod;})[0];
+    if(!c){document.getElementById('vst-info').textContent='';return;}
+    vst.contrato=cod;
+    document.getElementById('vst-info').textContent='Locador: '+(c.locador||'—')+' · Locatário: '+(c.locatario||'—')+' · '+(c.end||'—');
+    document.getElementById('vst-pes-nome').value=c.locatario||'';
+    document.getElementById('vst-pes-doc').value=c.cpfLocatario?('CPF/CNPJ '+c.cpfLocatario):'';
+  };
+  // ----- documento -----
+  function vstContagem_(){
+    var n={Bom:0,Regular:0,Ruim:0},res=[];
+    vst.comodos.forEach(function(c){c.itens.forEach(function(it){if(n[it.e]!=null)n[it.e]++;if(it.e==='Regular'||it.e==='Ruim')res.push({l:c.nome+' — '+it.n,e:it.e,o:it.o});});});
+    vst.gerais.forEach(function(it){if(n[it.e]!=null)n[it.e]++;if(it.e==='Regular'||it.e==='Ruim')res.push({l:'Geral — '+it.n,e:it.e,o:it.o});});
+    return {n:n,res:res,total:n.Bom+n.Regular+n.Ruim};
+  }
+  function vstSignHtml_(ctx){
+    function box(img,t,nome,doc,papel){
+      return '<div class="vst-sig"><div class="vst-sig-img">'+(img?'<img src="'+img+'" alt="assinatura">':'')+'</div><div class="vst-sig-l"></div><div class="vst-sig-n">'+E(nome||'—')+'</div>'
+        +(doc?'<div class="vst-sig-s">'+E(doc)+'</div>':'')+'<div class="vst-sig-s">'+E(papel)+'</div>'
+        +(img?'<div class="vst-sig-s vst-sig-ok">✓ Assinado eletronicamente em '+E(t||ctx.agora)+'</div>':'<div class="vst-sig-s">Assinatura: ______________________</div>')+'</div>';
+    }
+    return '<div class="vst-sigs">'+box(vst.sigPes,vst.sigPesT,ctx.pesNome,ctx.pesDoc,ctx.qual+(ctx.tipo==='inicial'?' — recebeu as chaves':' — devolveu as chaves'))
+      +box(vst.sigAdm,vst.sigAdmT,ctx.admNome,ctx.admDoc,'Administrador do imóvel'+(ctx.tipo==='inicial'?' — entregou as chaves':' — recebeu as chaves'))+'</div>';
+  }
+  function vstMini_(ctx){return '<div class="vst-mini"><span>'+(ctx.tipo==='inicial'?'Vistoria de entrada':'Vistoria de saída')+' · Nº '+E(ctx.ref)+'</span><span>'+E(ctx.end)+'</span></div>';}
+  function vstComodoBloco_(c){
+    var h='<div class="vst-bl"><div class="vst-bl-t">'+E(c.nome)+'</div><table class="vst-tab"><tbody>';
+    c.itens.forEach(function(it){h+='<tr><td>'+E(it.n)+'</td><td class="vst-td-e"><span class="'+vstEstCls_(it.e)+'">'+E(it.e)+'</span></td><td class="vst-td-o">'+E(it.o)+'</td></tr>';});
+    h+='</tbody></table>'+(c.obs?'<div class="vst-bl-o"><b>Observações:</b> '+E(c.obs)+'</div>':'');
+    if(c.fotos&&c.fotos.length)h+='<div class="vst-gal">'+c.fotos.map(function(f){return '<img src="'+f+'">';}).join('')+'</div>';
+    return h+'</div>';
+  }
+  function vstAltura_(c){return 48+c.itens.length*24+(c.obs?26:0)+Math.ceil((c.fotos||[]).length/3)*158;}
+  function vstDocHtml_(){
+    var c=contratosById[vst.contrato]||DATA.contratos.filter(function(x){return x.contrato===vst.contrato;})[0]||{};
+    var tipo=document.getElementById('vst-tipo').value;vst.tipo=tipo;
+    var dIso=document.getElementById('vst-data').value,hora=document.getElementById('vst-hora').value;
+    var dBR=dIso?isoToBr(dIso):locDataBRfromDate_(new Date());
+    var ctx={tipo:tipo,end:c.end||'—',agora:vstAgoraBR_(),
+      pesNome:document.getElementById('vst-pes-nome').value.trim(),pesDoc:document.getElementById('vst-pes-doc').value.trim(),qual:document.getElementById('vst-qual').value,
+      admNome:document.getElementById('vst-adm-nome').value.trim(),admDoc:document.getElementById('vst-adm-doc').value.trim()};
+    var ref='V'+(tipo==='inicial'?'E':'S')+dBR.split('/').reverse().join('')+'-'+String(c.contrato||'').replace(/[^A-Za-z0-9]/g,'').slice(0,8).toUpperCase();
+    ctx.ref=ref;
+    var cnt=vstContagem_();
+    var nFotos=vst.fotosGerais.length+vst.comodos.reduce(function(s,x){return s+x.fotos.length;},0);
+    var chaves=vst.chaves.filter(function(k){return String(k.d).trim();});
+    var canon=[ref,c.contrato,tipo,dBR+' '+hora,ctx.pesNome,ctx.pesDoc,chaves.map(function(k){return k.d+':'+k.q;}).join(';'),cnt.n.Bom+'/'+cnt.n.Regular+'/'+cnt.n.Ruim,nFotos,demSha256_(vst.sigPes||''),demSha256_(vst.sigAdm||'')].join('|');
+    var hash=demSha256_(canon).toUpperCase(),hashFmt=hash.slice(0,32).replace(/(.{8})/g,'$1 ').trim();
+    ctx.hash=hashFmt;
+    var inicial=tipo==='inicial';
+    var titulo=inicial?'Recibo de entrega de chaves':'Recibo de devolução de chaves';
+    // ---- página 1: recibo ----
+    var p1='<div class="vst-top"><div class="vst-brandbox"><img class="vst-logo" src="data:image/png;base64,'+DEM_LOGO_B64_+'" alt="AB"><div><div class="vst-brand">Adenilson Borges</div><div class="vst-brand-sub">Administração de Locações · CRECI 79505-F</div></div></div>'
+      +'<div class="vst-top-r"><div class="vst-kicker">'+titulo+'</div><div class="vst-ref">Nº '+E(ref)+'</div><div class="vst-ref">Emitido em '+E(ctx.agora)+'</div></div></div>'
+      +'<div class="vst-hero"><div class="vst-hero-t">'+(inicial?'Vistoria de entrada':'Vistoria de saída')+'</div><div class="vst-hero-s">'+E(c.end||'—')+'</div></div>'
+      +'<table class="vst-dados"><tbody>'
+      +'<tr><td>Contrato</td><td>'+E(c.contrato||'—')+'</td></tr><tr><td>Locador</td><td>'+E(c.locador||'—')+'</td></tr><tr><td>Locatário</td><td>'+E(c.locatario||'—')+'</td></tr>'
+      +'<tr><td>Data e hora da vistoria</td><td>'+E(dBR)+(hora?' às '+E(hora):'')+'</td></tr>'
+      +'<tr><td>'+(inicial?'Chaves recebidas por':'Chaves devolvidas por')+'</td><td>'+E(ctx.pesNome||'—')+' ('+E(ctx.qual)+')'+(ctx.pesDoc?' — '+E(ctx.pesDoc):'')+'</td></tr>'
+      +'<tr><td>'+(inicial?'Chaves entregues por':'Chaves recebidas por')+'</td><td>'+E(ctx.admNome||'—')+(ctx.admDoc?' — '+E(ctx.admDoc):'')+'</td></tr></tbody></table>'
+      +'<div class="vst-sec">Chaves e acessórios</div><table class="vst-tab"><tbody>'
+      +(chaves.length?chaves.map(function(k){return '<tr><td>'+E(k.d)+'</td><td class="vst-td-e">'+E(k.q||'—')+'</td></tr>';}).join(''):'<tr><td>Nenhuma chave relacionada</td><td></td></tr>')+'</tbody></table>';
+    var med=[['Luz',document.getElementById('vst-med-luz').value],['Água',document.getElementById('vst-med-agua').value],['Gás',document.getElementById('vst-med-gas').value]].filter(function(m){return String(m[1]).trim();});
+    if(med.length)p1+='<div class="vst-sec">Leitura dos medidores</div><table class="vst-tab"><tbody>'+med.map(function(m){return '<tr><td>'+m[0]+'</td><td class="vst-td-e">'+E(m[1])+'</td></tr>';}).join('')+'</tbody></table>';
+    p1+='<div class="vst-sec">Estado do imóvel</div><div class="vst-resumo"><span class="vst-est e-Bom">'+cnt.n.Bom+' em bom estado</span><span class="vst-est e-Regular">'+cnt.n.Regular+' regular(es)</span><span class="vst-est e-Ruim">'+cnt.n.Ruim+' ruim(ns)</span><span class="vst-fotos-n">'+nFotos+' foto(s) no laudo</span></div>';
+    if(cnt.res.length)p1+='<div class="vst-ress"><b>Ressalvas anotadas:</b><ul>'+cnt.res.map(function(r){return '<li>'+E(r.l)+' — <b>'+E(r.e)+'</b>'+(r.o?': '+E(r.o):'')+'</li>';}).join('')+'</ul></div>';
+    var decl=inicial
+      ?'Declaro, na qualidade de '+E(ctx.qual.toLowerCase())+', que nesta data recebi do administrador do imóvel as chaves e os acessórios relacionados acima, após vistoria do imóvel, cujo laudo detalhado'+(nFotos?', com fotografias,':',')+' integra este recibo. Reconheço o estado do imóvel nele descrito, ficando ressalvados os defeitos expressamente anotados (Lei 8.245/1991, art. 22, V), e comprometo-me a restituí-lo, ao final da locação, no estado em que o recebi, salvo as deteriorações decorrentes do uso normal (art. 23, III).'
+      :'Declaro, na qualidade de '+E(ctx.qual.toLowerCase())+', que nesta data devolvi ao administrador do imóvel as chaves e os acessórios relacionados acima, após vistoria de saída, cujo laudo detalhado'+(nFotos?', com fotografias,':',')+' integra este recibo. O recebimento das chaves não importa quitação de aluguéis, encargos ou despesas pendentes, nem renúncia à apuração de danos além do desgaste decorrente do uso normal, aparentes ou ocultos, conforme a Lei 8.245/1991, art. 23, III.';
+    p1+='<p class="vst-decl">'+decl+'</p>'+vstSignHtml_(ctx)
+      +'<div class="vst-selo"><div><b>Assinatura eletrônica simples</b> (MP 2.200-2/2001, art. 10, § 2º, e Lei 14.063/2020, art. 4º, I): colhida na tela do dispositivo, com data e hora do registro.</div><div class="vst-hash">Código de autenticidade: '+E(hashFmt)+'</div></div>';
+    var pages=[{full:true,html:p1}];
+    // ---- páginas do laudo ----
+    var blocos=[];
+    vst.comodos.forEach(function(cm){blocos.push({h:vstAltura_(cm),html:vstComodoBloco_(cm)});});
+    var gc={nome:'Áreas gerais e estrutura',itens:vst.gerais,obs:'',fotos:vst.fotosGerais};
+    blocos.push({h:vstAltura_(gc),html:vstComodoBloco_(gc)});
+    var atual='',alt=0,pg=[];
+    blocos.forEach(function(b){if(alt+b.h>800&&atual){pg.push(atual);atual='';alt=0;}atual+=b.html;alt+=b.h;});
+    var fim='<div class="vst-bl"><div class="vst-bl-t">Observações gerais e conclusão</div><div class="vst-bl-o">'+(vst.obs?E(vst.obs).replace(/\n/g,'<br>'):'Sem observações gerais.')+'</div>'
+      +'<p class="vst-decl">Os signatários declaram ciência e concordância com o laudo de vistoria acima'+(cnt.res.length?', com as ressalvas nele anotadas':'')+'.</p>'+vstSignHtml_(ctx)+'</div>';
+    if(alt+270>800&&atual){pg.push(atual);atual='';}
+    pg.push(atual+fim);
+    pg.forEach(function(x){pages.push({full:false,html:'<div class="vst-sec vst-sec-l">Laudo de vistoria</div>'+x});});
+    var total=pages.length;
+    var rod='Adenilson Borges da Silva — CRECI 79505-F · Av. Conselheiro Carrão, 2620, Cond. Elbor Up Office, Conj. 1304, Vila Carrão, São Paulo/SP · adeborges@gmail.com · (11) 99931-3712';
+    _vstCtx={ref:ref,tipo:tipo,c:c,dBR:dBR,hora:hora,ctx:ctx,cnt:cnt,nFotos:nFotos,hash:hashFmt,total:total};
+    return '<div class="vst-doc">'+pages.map(function(p,i){
+      return '<div class="vst-page" id="vstPg'+i+'">'+(p.full?'':vstMini_(ctx))+p.html+'<div class="vst-foot">'+E(rod)+'<span class="vst-pgn">Página '+(i+1)+' de '+total+'</span></div></div>';
+    }).join('')+'</div>';
+  }
+  window.vstGerar=function(){
+    if(!document.getElementById('vst-contrato').value){alert('Selecione o contrato de locação.');return;}
+    if(!document.getElementById('vst-pes-nome').value.trim()){alert('Informe o nome de quem recebe/devolve as chaves.');return;}
+    if(!vst.sigPes&&!confirm('A assinatura do locatário/representante não foi colhida. Gerar o documento assim mesmo, para assinar no papel?'))return;
+    document.getElementById('vst-doc').innerHTML=vstDocHtml_();
+    _vstFiles=null;
+    document.getElementById('vstFormView').classList.add('loc-hidden');
+    document.getElementById('vstResultView').classList.remove('loc-hidden');
+    document.getElementById('vstStatus').innerHTML='';
+    document.getElementById('vstBody').scrollTop=0;
+  };
+  window.vstEditar=function(){
+    document.getElementById('vstFormView').classList.remove('loc-hidden');
+    document.getElementById('vstResultView').classList.add('loc-hidden');
+    setTimeout(function(){vstSigInit_('vst-sig-pes','sigPes');vstSigInit_('vst-sig-adm','sigAdm');},60);
+  };
+  function vstNomeArq_(){var x=_vstCtx||{};return 'vistoria_'+(x.tipo==='inicial'?'entrada':'saida')+'_'+String((x.c&&x.c.contrato)||'').replace(/[^A-Za-z0-9]+/g,'_')+'_'+String(x.dBR||'').replace(/\//g,'_');}
+  window.vstImprimir=function(){
+    var src=document.getElementById('vst-doc');if(!src||!src.querySelector('.vst-doc')){alert('Gere o documento primeiro.');return;}
+    var d=document.getElementById('vstPrintDoc');if(!d){d=document.createElement('div');d.id='vstPrintDoc';document.body.appendChild(d);}
+    d.innerHTML=src.innerHTML;
+    var tit=document.title;document.title=vstNomeArq_();
+    imprimirComClasse_('printing-vistoria',300);
+    setTimeout(function(){document.title=tit;},60000);
+    window.addEventListener('afterprint',function f(){document.title=tit;window.removeEventListener('afterprint',f);});
+  };
+  function vstArquivos_(){
+    if(_vstFiles)return Promise.resolve(_vstFiles);
+    var els=Array.prototype.slice.call(document.querySelectorAll('#vst-doc .vst-page')),nome=vstNomeArq_(),out=[];
+    return els.reduce(function(p,el,i){return p.then(function(){return ShareKit.gerarImagemFile(el,nome+'_p'+(i+1)+'.png',{bg:'#ffffff',scale:2}).then(function(f){out.push(f);});});},Promise.resolve())
+      .then(function(){_vstFiles=out;return out;});
+  }
+  window.vstEnviarRecibo=ShareKit.comBotao('vstBtnRec','vstStatus',ShareKit.compartilharImagem(function(){return vstArquivos_().then(function(a){return a[0];});},{titulo:'Recibo de entrega de chaves'}));
+  window.vstEnviarLaudo=ShareKit.comBotao('vstBtnLaudo','vstStatus',ShareKit.compartilharImagem(function(){return vstArquivos_().then(function(a){return a[0];});},{titulo:'Recibo e laudo de vistoria',getExtraFiles:function(){return (_vstFiles||[]).slice(1);}}));
+  window.vstSalvarImagens=ShareKit.comBotao('vstBtnSalvar','vstStatus',function(ui){
+    return vstArquivos_().then(function(arr){arr.forEach(function(f,i){setTimeout(function(){var u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();URL.revokeObjectURL(u);},i*400);});ui.ok(arr.length+' imagem(ns) salva(s).');});
+  });
+  function vstTexto_(){
+    var x=_vstCtx;if(!x)return '';var c=x.c,ini=x.tipo==='inicial';
+    var t='*'+(ini?'RECIBO DE ENTREGA DE CHAVES':'RECIBO DE DEVOLUÇÃO DE CHAVES')+'*\nAdenilson Borges — Administração de Locações · CRECI 79505-F\n\n';
+    t+='Olá, '+String(x.ctx.pesNome||'').split(' ')[0]+'!\n'+(ini?'Seguem o recibo de entrega das chaves e o laudo de vistoria de entrada do imóvel.':'Seguem o recibo de devolução das chaves e o laudo de vistoria de saída do imóvel.')+'\n\n';
+    t+='*Imóvel:* '+(c.end||'—')+'\n*Contrato:* '+(c.contrato||'—')+'\n*Data:* '+x.dBR+(x.hora?' às '+x.hora:'')+'\n';
+    t+='*Estado:* '+x.cnt.n.Bom+' itens em bom estado, '+x.cnt.n.Regular+' regular(es), '+x.cnt.n.Ruim+' ruim(ns)'+(x.cnt.res.length?' — ressalvas anotadas no laudo':'')+'\n';
+    t+='*Nº do documento:* '+x.ref+'\n*Código de autenticidade:* '+x.hash+'\n\n';
+    t+='Qualquer divergência, por favor me avise.\n(11) 99931-3712';
+    return t;
+  }
+  window.vstEnviarWpp=ShareKit.enviarWhatsapp(vstTexto_,function(){var c=_vstCtx&&_vstCtx.c;return c?(c.telLocatario1||''):'';},{});
+
   function demContaPrincipal_(imoveis){
     function dig(v){return String(v==null?'':v).replace(/\D/g,'').replace(/^0+/,'');}
     function bnk(v){var t=String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\bBANCO\b/g,'').replace(/[^A-Z ]/g,' ').trim().split(/\s+/)[0];return t||'';}
