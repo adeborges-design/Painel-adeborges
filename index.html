@@ -5814,7 +5814,7 @@ async function carregarPartesProcesso() {
     const cfg = getConfig();
     if (!cfg.apiKey || !cfg.sheetId) { window.processoPartes = []; return; }
     const url = 'https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId
-      + '/values/' + encodeURIComponent('PROCESSO_PARTES!A1:Z500') + '?key=' + cfg.apiKey;
+      + '/values/' + encodeURIComponent('PROCESSO_PARTES!A1:Z3000') + '?key=' + cfg.apiKey;
     // A API do Sheets às vezes devolve um 400 passageiro (nada a ver com a aba estar
     // errada) — tenta de novo 1x antes de desistir, em vez de já ficar sem os dados.
     let r = await fetch(url).catch(function () { return null; });
@@ -5936,7 +5936,7 @@ window.carregarNotas = async function(){
   try{
     var cfg = getConfig();
     if(!cfg||!cfg.apiKey||!cfg.sheetId){window.notasCache=[];return;}
-    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('NOTAS_RAPIDAS!A1:D500')+'?key='+cfg.apiKey);
+    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('NOTAS_RAPIDAS!A1:D3000')+'?key='+cfg.apiKey);
     if(!r.ok){window.notasCache=[];return;}
     var d = await r.json();
     var rows = d.values || [];
@@ -5961,7 +5961,7 @@ window.carregarRascunhos = async function(){
   try{
     var cfg = getConfig();
     if(!cfg||!cfg.apiKey||!cfg.sheetId){window.rascunhosCache=[];return;}
-    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('TAREFAS_RASCUNHOS!A1:Z500')+'?key='+cfg.apiKey);
+    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('TAREFAS_RASCUNHOS!A1:Z3000')+'?key='+cfg.apiKey);
     if(!r.ok){window.rascunhosCache=[];return;}
     var d = await r.json();
     var rows = d.values || [];
@@ -6777,7 +6777,7 @@ async function loadFromSheets() {
     // criadas no FINAL da planilha por garantirColunaProcessos_, entao um range curto demais aqui
     // faz a coluna gravar certinho no backend mas nunca aparecer de volta no front (foi o caso de
     // "Link Artefato" caindo depois da antiga coluna BT, 01/set/2026) - manter folga de proposito.
-    const range = `${sheetName}!A1:HZ300`;
+    const range = `${sheetName}!A1:HZ3000`;
     const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/${range}?key=${cfg.apiKey}`;
 
     const resp = await fetch(url);
@@ -10005,7 +10005,7 @@ var ATEND_TIPOS = ['Card enviado','WhatsApp enviado','WhatsApp recebido','Email 
 window.carregarAtendimentos = async function () {
   try {
     var cfg = getConfig(); if (!cfg || !cfg.apiKey || !cfg.sheetId) return;
-    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId + '/values/ATENDIMENTOS!A1:J500?key=' + cfg.apiKey);
+    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId + '/values/ATENDIMENTOS!A1:J5000?key=' + cfg.apiKey);
     if (!r.ok) { window.allAtendimentos = []; return; }
     var data = await r.json(); var rows = data.values || [];
     if (rows.length < 2) { window.allAtendimentos = []; return; }
@@ -10154,7 +10154,7 @@ var ENTR_TIPOS = ['Chaves do imóvel', 'Documento', 'Certidão', 'Outro'];
 window.carregarEntregas = async function () {
   try {
     var cfg = getConfig(); if (!cfg || !cfg.apiKey || !cfg.sheetId) return;
-    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId + '/values/ENTREGAS!A1:M500?key=' + cfg.apiKey);
+    var r = await fetch('https://sheets.googleapis.com/v4/spreadsheets/' + cfg.sheetId + '/values/ENTREGAS!A1:M5000?key=' + cfg.apiKey);
     if (!r.ok) { window.allEntregas = []; return; }
     var data = await r.json(); var rows = data.values || [];
     if (rows.length < 2) { window.allEntregas = []; return; }
@@ -10666,7 +10666,7 @@ window.carregarAcordos = async function () {
   try {
     var base = 'https://sheets.googleapis.com/v4/spreadsheets/' + c.sheetId + '/values/';
     var k = '?key=' + c.apiKey;
-    var r1 = await fetch(base + encodeURIComponent('ACORDO_CONTRATOS!A1:Z500') + k);
+    var r1 = await fetch(base + encodeURIComponent('ACORDO_CONTRATOS!A1:Z3000') + k);
     var r2 = await fetch(base + encodeURIComponent('ACORDO_LANCAMENTOS!A1:L3000') + k);
     var d1 = r1.ok ? await r1.json() : { values: [] };
     var d2 = r2.ok ? await r2.json() : { values: [] };
@@ -11662,7 +11662,7 @@ window.carregarComissoes = async function () {
     var base = 'https://sheets.googleapis.com/v4/spreadsheets/' + c.sheetId + '/values/';
     var k = '?key=' + c.apiKey;
     var r1 = await fetch(base + encodeURIComponent('COM_NEGOCIOS!A1:Z2000') + k);
-    var r2 = await fetch(base + encodeURIComponent('COM_CORRETORES!A1:Z500') + k);
+    var r2 = await fetch(base + encodeURIComponent('COM_CORRETORES!A1:Z3000') + k);
     var r3 = await fetch(base + encodeURIComponent('COM_PROPOSTAS!A1:Z2000') + k);
     var r4 = await fetch(base + encodeURIComponent('COM_RATEIO_CORRETORES!A1:Z2000') + k);
     var r5 = await fetch(base + encodeURIComponent('COM_RECIBOS_RECEBIMENTO!A1:Z2000') + k);
@@ -13486,7 +13486,7 @@ async function carregarHonorarios() {
   document.getElementById('honLista').innerHTML = '<div class="hon-loading"><div class="spinner"></div><p>Carregando...</p></div>';
   try {
     const cfg = getConfig();
-    const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/HONORARIOS!A1:Z500?key=${cfg.apiKey}`;
+    const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.sheetId}/values/HONORARIOS!A1:AD5000?key=${cfg.apiKey}`;
     const resp = await fetch(url);
     if (!resp.ok) throw new Error('Aba HONORARIOS nao encontrada. Crie ela via Apps Script primeiro.');
     const data = await resp.json();
@@ -16186,7 +16186,7 @@ window.allContas=[];
 window.carregarContas=async function(){
  try{
   var cfg=getConfig();if(!cfg||!cfg.apiKey||!cfg.sheetId)return;
-  var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/CONTAS_PAGAR!A1:T500?key='+cfg.apiKey);
+  var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/CONTAS_PAGAR!A1:AD5000?key='+cfg.apiKey);
   if(!r.ok){renderContas();return;}
   var data=await r.json();var rows=data.values||[];
   if(rows.length<2){allContas=[];}
@@ -20590,11 +20590,11 @@ window.cpRenderFixas=cpRenderFixas;
     try{
       var base='https://sheets.googleapis.com/v4/spreadsheets/'+c.sheetId+'/values/';
       var k='?key='+c.apiKey;
-      var r1=await fetch(base+encodeURIComponent('LOC_CONTRATOS!A1:CZ500')+k);
+      var r1=await fetch(base+encodeURIComponent('LOC_CONTRATOS!A1:CZ3000')+k);
       var r2=await fetch(base+encodeURIComponent('LOC_LANCAMENTOS!A1:AZ3000')+k);
-      var r3=await fetch(base+encodeURIComponent('LOC_COPROPRIETARIOS!A1:J500')+k).catch(function(){return null;});
-      var r4=await fetch(base+encodeURIComponent('LOC_COLOCATARIOS!A1:J500')+k).catch(function(){return null;});
-      var r5=await fetch(base+encodeURIComponent('LOC_SINISTROS!A1:R500')+k).catch(function(){return null;});
+      var r3=await fetch(base+encodeURIComponent('LOC_COPROPRIETARIOS!A1:J3000')+k).catch(function(){return null;});
+      var r4=await fetch(base+encodeURIComponent('LOC_COLOCATARIOS!A1:J3000')+k).catch(function(){return null;});
+      var r5=await fetch(base+encodeURIComponent('LOC_SINISTROS!A1:R3000')+k).catch(function(){return null;});
       var r6=await fetch(base+encodeURIComponent('LOC_SINISTROS_HISTORICO!A1:F2000')+k).catch(function(){return null;});
       if(!r1.ok||!r2.ok) throw new Error('HTTP '+r1.status+'/'+r2.status);
       var d1=await r1.json(), d2=await r2.json();
@@ -23460,7 +23460,7 @@ window.cpRenderFixas=cpRenderFixas;
     try{
       var cfg=getConfig();
       if(!cfg||!cfg.apiKey||!cfg.sheetId){window.locLocCache=[];window.locLocErroCarregar=false;return;}
-      var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('LOC_LANCAMENTOS_LOCADOR!A1:J500')+'?key='+cfg.apiKey);
+      var r=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cfg.sheetId+'/values/'+encodeURIComponent('LOC_LANCAMENTOS_LOCADOR!A1:J3000')+'?key='+cfg.apiKey);
       if(!r.ok){window.locLocErroCarregar=true;return;} // mantém o cache anterior — não apaga o que já tinha carregado
       var d=await r.json();
       var rows=d.values||[];
