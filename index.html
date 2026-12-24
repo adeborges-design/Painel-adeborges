@@ -16618,7 +16618,9 @@ window.cpLancar=async function(){
  var totd=numFlex((document.getElementById('cp-totdiv')||{}).value||'');
  var sald=numFlex((document.getElementById('cp-saldodiv')||{}).value||'');
  if(document.getElementById('cp-rec').value==='Parcelada'&&totd&&!sald)sald=totd;
- var campos={'Descricao':d,'Categoria':document.getElementById('cp-cat').value,'Fornecedor':document.getElementById('cp-forn').value,'Valor':v,'Data Vencimento':dtBRfromInput(dv),'Recorrencia':document.getElementById('cp-rec').value,'Observacoes':document.getElementById('cp-obs').value,'Forma Pagamento':forma,'Banco':(document.getElementById('cp-banco')||{}).value||'','Cartao':cart,'Chave Pix':(document.getElementById('cp-pix')||{}).value||'','Valor Total Divida':totd,'Saldo Devedor':sald,'Tipo de Conta':(document.getElementById('cp-tipoConta')||{}).value||'Pessoal'};
+ var catF=document.getElementById('cp-cat').value;
+ if(cart&&/^cart[aã]o de cr[eé]dito$/i.test(String(catF||'').trim()))catF='Pagamento de fatura';
+ var campos={'Descricao':d,'Categoria':catF,'Fornecedor':document.getElementById('cp-forn').value,'Valor':v,'Data Vencimento':dtBRfromInput(dv),'Recorrencia':document.getElementById('cp-rec').value,'Observacoes':document.getElementById('cp-obs').value,'Forma Pagamento':forma,'Banco':(document.getElementById('cp-banco')||{}).value||'','Cartao':cart,'Chave Pix':(document.getElementById('cp-pix')||{}).value||'','Valor Total Divida':totd,'Saldo Devedor':sald,'Tipo de Conta':(document.getElementById('cp-tipoConta')||{}).value||'Pessoal'};
  var payload;
  if(_cpEditId){payload={acao:'atualizar_conta',id:_cpEditId,campos:campos};}
  else{campos['Status']='Em aberto';payload={acao:'lancar_conta',campos:campos};}
@@ -17163,25 +17165,36 @@ window.cpLancarCompraCartao=async function(nome){
  var totd=numFlex((document.getElementById('cpd-totdiv')||{}).value||'');
  var sald=numFlex((document.getElementById('cpd-saldodiv')||{}).value||'');
  if(rec==='Parcelada'&&totd&&!sald)sald=totd;
- var campos={'Descricao':d,'Categoria':document.getElementById('cpd-cat').value||'Compra no cartão','Fornecedor':'','Valor':v,'Data Vencimento':dtBRfromInput(dv),'Recorrencia':rec,'Status':'Em aberto','Forma Pagamento':'Cartão de crédito','Cartao':nome,'Valor Total Divida':totd,'Saldo Devedor':sald,'Tipo de Conta':(document.getElementById('cpd-tipoConta')||{}).value||'Pessoal'};
+ var catC=(document.getElementById('cpd-cat').value||'').trim();
+ // "Cartão de Crédito" é a categoria reservada da fatura consolidada; usada numa compra, ela some da lista do cartão.
+ if(/^cart[aã]o de cr[eé]dito$/i.test(catC))catC='Pagamento de fatura';
+ var campos={'Descricao':d,'Categoria':catC||'Compra no cartão','Fornecedor':'','Valor':v,'Data Vencimento':dtBRfromInput(dv),'Recorrencia':rec,'Status':'Em aberto','Forma Pagamento':'Cartão de crédito','Cartao':nome,'Valor Total Divida':totd,'Saldo Devedor':sald,'Tipo de Conta':(document.getElementById('cpd-tipoConta')||{}).value||'Pessoal'};
  try{
   // Lê a resposta do servidor (como o recibo faz) pra não falhar em silêncio. Se o navegador não
   // deixar ler a resposta, cai no envio simples de antes.
-  var srvErro='';
+  var srvErro='',srvTxt='(sem resposta legível)',rp=null;
   try{
-   var rp=await fetch(URL_AS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
-   var dj=await rp.json();
-   if(dj&&dj.ok===false)srvErro=String(dj.error||dj.erro||'o servidor recusou o lançamento');
+   rp=await fetch(URL_AS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
   }catch(e1){
+   // O navegador não deixou ler a resposta: envia no modo simples (sem confirmação).
    await fetch(URL_AS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
+  }
+  if(rp){
+   try{srvTxt=(await rp.text()).slice(0,300);}catch(e2){}
+   try{var dj=JSON.parse(srvTxt);if(dj&&(dj.ok===false||dj.success===false||dj.error||dj.erro))srvErro=String(dj.error||dj.erro||dj.message||'o servidor recusou o lançamento');}catch(e3){if(!/ok|true|sucesso/i.test(srvTxt))srvErro='resposta inesperada do servidor: '+srvTxt;}
   }
   if(srvErro){stEl.innerHTML='<span style="color:var(--red)">A planilha recusou a compra: '+esc(srvErro)+'</span>';return;}
   stEl.innerHTML='<span style="color:var(--green)">Enviado! Conferindo na planilha...</span>';
   setTimeout(async function(){
-   await carregarContas();
-   var achou=(allContas||[]).some(function(c){return String(c['Descricao']||'').trim()===d&&cpNomeCartao(c['Cartao'])===nome&&Math.abs(nbr(c['Valor'])-v)<0.005;});
+   var achou=false;
+   for(var tent=0;tent<5&&!achou;tent++){
+    await carregarContas();
+    achou=(allContas||[]).some(function(c){return String(c['Descricao']||'').trim()===d&&cpNomeCartao(c['Cartao'])===nome&&Math.abs(nbr(c['Valor'])-v)<0.005;});
+    if(!achou&&tent<4){stEl.innerHTML='<span style="color:var(--accent)">Conferindo na planilha... ('+(tent+1)+'/5)</span>';await new Promise(function(r){setTimeout(r,3000);});}
+   }
+   if(achou)stEl.innerHTML='<span style="color:var(--green)">Compra gravada na planilha.</span>';
    if(!achou){
-    alert('ATENÇÃO: a compra "'+d+'" foi enviada, mas NÃO foi encontrada na planilha de contas. Ela provavelmente não foi gravada. Confira a planilha (aba CONTAS_PAGAR) e o histórico de execuções do Apps Script. Se a planilha demorar a atualizar, feche e abra o cartão novamente.');
+    alert('ATENÇÃO: a compra "'+d+'" foi enviada, mas NÃO foi encontrada na planilha de contas. Ela provavelmente não foi gravada. Confira a planilha (aba CONTAS_PAGAR) e o histórico de execuções do Apps Script. Se a planilha demorar a atualizar, feche e abra o cartão novamente.\n\nResposta do servidor: '+srvTxt);
    }
    await cpSyncFatura(nome);cpRenderDrill(nome);renderContas();
   },2500);
@@ -25767,7 +25780,7 @@ window.cpRenderFixas=cpRenderFixas;
         '<td class="loc-money">'+BRL(num(c.aluguel))+'</td>'+
         '<td style="text-align:center">'+E(c.taxaPct)+'% <span class="loc-num">('+BRL(Math.round(num(c.aluguel)*(num(c.taxaPct)/100)*100)/100)+')</span></td>'+
         '<td style="text-align:center">'+(c.ativo?'Sim':('<span title="'+E((c.motivoEncerramento||'Motivo não informado')+(c.dataEncerramento?' — '+c.dataEncerramento:''))+'">Não'+(c.motivoEncerramento?' ⓘ':'')+'</span>'))+'</td>'+
-        '<td style="white-space:nowrap">'+btnSinC+btnTarC+'<button class="loc-btn-edit" onclick="locEditarContrato(\''+E(c.contrato)+'\')">✎ editar</button> <button class="loc-btn-edit" title="Ver/editar os lançamentos (aluguel, encargos e cobranças) deste contrato no mês selecionado na tela de Lançamentos" onclick="locAbrirLancamentoContrato(\''+E(c.contrato)+'\')">🧾 lançamentos</button> <button class="loc-btn-edit" title="Cadastrar múltiplos proprietários e percentuais deste imóvel" onclick="copropAbrir(\''+E(c.contrato)+'\')">👥 proprietários</button> <button class="loc-btn-edit" title="Cadastrar múltiplos inquilinos deste contrato" onclick="colocAbrir(\''+E(c.contrato)+'\')">👥 inquilinos</button> <button class="loc-btn-edit" style="color:var(--red);border-color:var(--red)" onclick="locExcluirContrato(\''+E(c.id)+'\',\''+E(c.contrato)+'\')">🗑️</button></td>'+
+        '<td style="white-space:nowrap">'+btnSinC+btnTarC+'<button class="loc-btn-edit" onclick="locEditarContrato(\''+E(c.contrato)+'\')">✎ editar</button> <button class="loc-btn-edit" title="Novo contrato para o mesmo imóvel (novo inquilino), aproveitando os dados do imóvel e do locador deste contrato" onclick="locReaproveitarImovel(\''+E(c.contrato)+'\')">🔁 novo inquilino</button> <button class="loc-btn-edit" title="Ver/editar os lançamentos (aluguel, encargos e cobranças) deste contrato no mês selecionado na tela de Lançamentos" onclick="locAbrirLancamentoContrato(\''+E(c.contrato)+'\')">🧾 lançamentos</button> <button class="loc-btn-edit" title="Cadastrar múltiplos proprietários e percentuais deste imóvel" onclick="copropAbrir(\''+E(c.contrato)+'\')">👥 proprietários</button> <button class="loc-btn-edit" title="Cadastrar múltiplos inquilinos deste contrato" onclick="colocAbrir(\''+E(c.contrato)+'\')">👥 inquilinos</button> <button class="loc-btn-edit" style="color:var(--red);border-color:var(--red)" onclick="locExcluirContrato(\''+E(c.id)+'\',\''+E(c.contrato)+'\')">🗑️</button></td>'+
       '</tr>';
     }).join('')||'<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">'+(busca?'Nenhum contrato encontrado para "'+E(busca)+'".':'Sem contratos.')+'</td></tr>';
   }
@@ -25892,6 +25905,7 @@ window.cpRenderFixas=cpRenderFixas;
     set('lc-banco-locador',c.bancoLocador);set('lc-agencia-locador',c.agenciaLocador);set('lc-conta-locador',c.contaLocador);set('lc-pix-locador',c.pixLocador);
   };
   window.locNovoContrato=function(){
+    window._locReloc=null;
     try{locAtualizarListasContrato_();var av=document.getElementById('lc-locador-aviso');if(av)av.textContent='';}catch(e){}
     var s=document.getElementById('locContratosSection');s.classList.remove('loc-hidden');
     document.getElementById('locCFormWrap').classList.remove('loc-hidden');
@@ -26247,6 +26261,7 @@ window.cpRenderFixas=cpRenderFixas;
     // nunca troca uma senha que já existe, pra não invalidar uma que a pessoa já recebeu.
     novo.senhaLocador=antigo?antigo.senhaLocador:'';
     novo.senhaLocatario=antigo?antigo.senhaLocatario:'';
+    if(!antigo&&window._locReloc){var srcR=contratosById[window._locReloc.de];if(srcR&&srcR.senhaLocador&&String(srcR.locador||'').trim().toLowerCase()===campos.Locador.toLowerCase()){novo.senhaLocador=srcR.senhaLocador;campos['Senha Locador']=srcR.senhaLocador;}}
     if(campos['CPF Locador']&&!novo.senhaLocador){novo.senhaLocador=gerarSenhaCliente();campos['Senha Locador']=novo.senhaLocador;}
     if(campos['CPF Locatario']&&!novo.senhaLocatario){novo.senhaLocatario=gerarSenhaCliente();campos['Senha Locatario']=novo.senhaLocatario;}
     if(i>=0)DATA.contratos[i]=novo;else DATA.contratos.push(novo);
@@ -26281,7 +26296,64 @@ window.cpRenderFixas=cpRenderFixas;
         }
       }catch(eL){}
     }
+    try{
+      if(!id&&window._locReloc&&window._locReloc.de){
+        var rl=window._locReloc;window._locReloc=null;
+        var cops=(window.locCoprop||[]).filter(function(x){return String(x.Contrato)===String(rl.de);});
+        if(cops.length&&confirm('O imóvel do contrato '+rl.de+' tinha '+cops.length+' proprietário(s) cadastrado(s), com percentuais e dados bancários. Copiar para o novo contrato '+campos.Contrato+'?\n\n(Vai abrir a tela de proprietários já preenchida; confira e clique em salvar.)')){
+          setTimeout(function(){
+            copropAbrir(campos.Contrato);
+            document.getElementById('coprop-lista').innerHTML='';var vz=document.getElementById('coprop-vazio-msg');if(vz)vz.remove();
+            cops.forEach(function(o){copropAdicionarLinha({Nome:o.Nome,CPF_CNPJ:o.CPF_CNPJ,Percentual:o.Percentual,Banco:o.Banco,Agencia:o.Agencia,Conta:o.Conta,Pix:o.Pix,RetemIR:o.RetemIR});});
+            copropAtualizarSoma();
+          },500);
+        }
+      }
+    }catch(eCp){}
     locRenderContratos();locRender();
+  };
+
+
+  // ---------- NOVO INQUILINO NO MESMO IMÓVEL (reaproveita os dados de um contrato anterior) ----------
+  // Copia o que pertence ao IMÓVEL e ao LOCADOR (endereço, tipo, locador e dados bancários, taxa de
+  // administração, condomínio/IPTU, síndico, multas, contrato de administração, observações). NÃO copia o
+  // que pertence à locação anterior: nº do contrato, locatário, garantia, fiadores, vigência e histórico
+  // de reajustes. Nada é gravado até o usuário clicar em "Salvar contrato".
+  window.locReaproveitarImovel=function(contrato){
+    var c=contratosById[contrato];if(!c)return;
+    locNovoContrato();
+    window._locReloc={de:contrato};
+    var S=function(id,v){var e=document.getElementById(id);if(e)e.value=(v==null?'':v);};
+    document.getElementById('locCFormTitle').textContent='Novo contrato — novo inquilino no imóvel do contrato '+contrato;
+    S('lc-locador',c.locador);S('lc-cpf-locador',c.cpfLocador);
+    S('lc-tel-locador-1',c.telLocador1);S('lc-tel-locador-2',c.telLocador2);
+    S('lc-email-locador-1',c.emailLocador1);S('lc-email-locador-2',c.emailLocador2);
+    S('lc-conta-recebimento',c.contaRecebimento||'escritorio');
+    S('lc-banco-locador',c.bancoLocador);S('lc-agencia-locador',c.agenciaLocador);S('lc-conta-locador',c.contaLocador);S('lc-pix-locador',c.pixLocador);
+    S('lc-tipo-locacao',c.tipoLocacao);S('lc-tipo-imovel',c.tipoImovel);
+    S('lc-cep',c.cep);S('lc-end',c.end);
+    S('lc-indice-reajuste',c.indiceReajuste);
+    S('lc-aluguel',num(c.aluguel)||'');
+    S('lc-taxa',num(c.taxaPct)||'');
+    S('lc-taxa-incide-encargos',c.taxaIncideEncargos?'Sim':'Nao');
+    S('lc-envia-confirmacao',c.enviaConfirmacao?'Sim':'Nao');
+    S('lc-venc',c.venc);S('lc-rep',c.rep);
+    S('lc-condominio',num(c.condominioPadrao)||'');S('lc-iptu',num(c.iptuParcela)||'');
+    S('lc-cond-admin',c.condAdmin);S('lc-cond-site',c.condSite);S('lc-cond-usuario',c.condUsuario);S('lc-cond-senha',c.condSenha);
+    S('lc-sindico-nome',c.sindicoNome);S('lc-sindico-email',c.sindicoEmail);S('lc-sindico-telefone',c.sindicoTelefone);
+    S('lc-multa-atraso-pct',num(c.multaAtrasoPct)||'');S('lc-juros-mora-pct',num(c.jurosMoraPct)||'1');
+    S('lc-multa-resc-tipo',c.multaRescTipo);S('lc-multa-resc-multiplo',c.multaRescMultiplo||'1');S('lc-multa-resc-valor',num(c.multaRescValor)||'');
+    S('lc-obs',c.obs);
+    S('lc-adm-status',c.admStatus);S('lc-adm-data',locIsoFromBR(c.admData));
+    try{locToggleMultaRescisoria();}catch(e){}
+    try{locGarCobAtualizarMultiplicadores_();}catch(e){}
+    try{locSugerirNumeroContrato();}catch(e){}
+    var msg=document.getElementById('lc-msg');
+    var ativo=c.ativo!==false&&String(c.ativo).toLowerCase()!=='não';
+    msg.style.color=ativo?'var(--yellow)':'var(--accent2)';
+    msg.textContent='Dados do imóvel e do locador copiados do contrato '+contrato+'. Informe locatário, garantia e vigência, e confira o aluguel (copiado do contrato anterior).'
+      +(ativo?' ATENÇÃO: o contrato '+contrato+' ainda está ATIVO — encerre-o para o imóvel não ficar com dois contratos ativos.':'');
+    try{document.getElementById('lc-locatario').focus();}catch(e){}
   };
 
   // ---------- RELATÓRIOS DE CONTRATOS: A VENCER (renovação) e ANIVERSÁRIO (reajuste) ----------
