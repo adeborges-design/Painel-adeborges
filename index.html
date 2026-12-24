@@ -17165,9 +17165,26 @@ window.cpLancarCompraCartao=async function(nome){
  if(rec==='Parcelada'&&totd&&!sald)sald=totd;
  var campos={'Descricao':d,'Categoria':document.getElementById('cpd-cat').value||'Compra no cartão','Fornecedor':'','Valor':v,'Data Vencimento':dtBRfromInput(dv),'Recorrencia':rec,'Status':'Em aberto','Forma Pagamento':'Cartão de crédito','Cartao':nome,'Valor Total Divida':totd,'Saldo Devedor':sald,'Tipo de Conta':(document.getElementById('cpd-tipoConta')||{}).value||'Pessoal'};
  try{
-  await fetch(URL_AS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
-  stEl.innerHTML='<span style="color:var(--green)">Salvo! Atualizando...</span>';
-  setTimeout(async function(){await carregarContas();await cpSyncFatura(nome);cpRenderDrill(nome);renderContas();},1500);
+  // Lê a resposta do servidor (como o recibo faz) pra não falhar em silêncio. Se o navegador não
+  // deixar ler a resposta, cai no envio simples de antes.
+  var srvErro='';
+  try{
+   var rp=await fetch(URL_AS,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
+   var dj=await rp.json();
+   if(dj&&dj.ok===false)srvErro=String(dj.error||dj.erro||'o servidor recusou o lançamento');
+  }catch(e1){
+   await fetch(URL_AS,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({acao:'lancar_conta',campos:campos})});
+  }
+  if(srvErro){stEl.innerHTML='<span style="color:var(--red)">A planilha recusou a compra: '+esc(srvErro)+'</span>';return;}
+  stEl.innerHTML='<span style="color:var(--green)">Enviado! Conferindo na planilha...</span>';
+  setTimeout(async function(){
+   await carregarContas();
+   var achou=(allContas||[]).some(function(c){return String(c['Descricao']||'').trim()===d&&cpNomeCartao(c['Cartao'])===nome&&Math.abs(nbr(c['Valor'])-v)<0.005;});
+   if(!achou){
+    alert('ATENÇÃO: a compra "'+d+'" foi enviada, mas NÃO foi encontrada na planilha de contas. Ela provavelmente não foi gravada. Confira a planilha (aba CONTAS_PAGAR) e o histórico de execuções do Apps Script. Se a planilha demorar a atualizar, feche e abra o cartão novamente.');
+   }
+   await cpSyncFatura(nome);cpRenderDrill(nome);renderContas();
+  },2500);
  }catch(e){stEl.innerHTML='<span style="color:var(--red)">Erro: '+e.message+'</span>';}
 };
 window.cpPagarDrill=async function(id,nome){await cpPagar(id);setTimeout(async function(){await cpSyncFatura(nome);cpRenderDrill(nome);renderContas();},1900);};
